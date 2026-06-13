@@ -1,0 +1,157 @@
+# 格式规则定义
+# Format Rules Definition
+#
+# 定义文件格式识别和分类规则。
+# 修改此文件后重启程序生效。
+
+# 可解析的文件类型（MIME类型）
+# 这些类型的文件将被认知素解析器处理
+[parsable_types]
+types = [
+    "text/plain",
+    "text/plain; charset=utf-8",
+    "text/plain; charset=utf-16le",
+    "text/plain; charset=utf-16be",
+    "application/json",
+    "text/x-script",
+    "text/x-rust",
+    "text/x-python",
+]
+
+# 源代码文件类型（应跳过，不进入认知素解析流程）
+# 注意：Rust 和 Python 已移至可解析列表
+[source_code_types]
+types = [
+    "text/x-c",
+    "text/x-c++",
+    "text/javascript",
+    "text/x-typescript",
+    "text/x-java",
+    "text/x-go",
+    "text/x-ruby",
+    "text/x-php",
+    "text/x-csharp",
+    "text/x-swift",
+    "text/x-kotlin",
+    "text/x-scala",
+    "text/x-lua",
+    "text/x-perl",
+    "text/x-shellscript",
+    "text/x-powershell",
+    "text/x-source-code",
+]
+
+# 文件扩展名到格式的映射
+# 用于在魔数检测失败时的回退识别
+[extension_format_map]
+md = "markdown"
+txt = "text"
+csv = "csv"
+json = "json"
+yaml = "yaml"
+yml = "yaml"
+xml = "xml"
+html = "html"
+htm = "html"
+toml = "toml"
+ini = "ini"
+rs = "rust"
+py = "python"
+js = "javascript"
+ts = "typescript"
+go = "go"
+java = "java"
+c = "c"
+cpp = "cpp"
+h = "c_header"
+hpp = "cpp_header"
+
+# 结构化格式魔数
+# 用于学习优先级分类
+[structured_formats]
+mime_types = [
+    "application/json",
+    "text/csv",
+    "application/yaml",
+    "application/x-yaml",
+    "application/toml",
+    "application/xml",
+]
+
+# 文本格式魔数
+# 用于学习优先级分类
+[text_formats]
+mime_types = [
+    "text/plain",
+    "text/plain; charset=utf-8",
+    "text/plain; charset=utf-16le",
+    "text/plain; charset=utf-16be",
+    "text/markdown",
+    "text/html",
+    "text/x-script",
+]
+
+# 源代码关键字检测规则
+# 用于认知素解析器的源代码预处理检测
+# 如果输入文本包含这些关键字，将返回 UnrecognizedFormat
+[source_code_detection]
+# 单行关键字（独立出现即判定为源代码）
+keywords = [
+    # Python
+    "def ",
+    "class ",
+    "import ",
+    "from ",
+    "elif ",
+    "lambda ",
+    # C/C++
+    "#include",
+    "#define",
+    "#ifdef",
+    "#ifndef",
+    "int main",
+    "void main",
+    "std::",
+    "cout",
+    "cin",
+    "printf",
+    "scanf",
+    # JavaScript/TypeScript
+    "function ",
+    "const ",
+    "let ",
+    "var ",
+    "export ",
+    "require(",
+    "console.log",
+    "async ",
+    "await ",
+    # Rust
+    "fn ",
+    "pub fn",
+    "impl ",
+    "struct ",
+    "enum ",
+    "trait ",
+    "macro_rules!",
+    # Go
+    "package ",
+    "func ",
+    "defer ",
+    "goroutine",
+    # Java
+    "public class",
+    "private class",
+    "static void",
+    "System.out",
+    # Shell
+    "#!/bin/",
+    "bash ",
+    "echo ",
+]
+
+# 多行模式（需要组合检测）
+multi_line_patterns = [
+    # 缩进代码块检测：连续多行缩进层级超过2层
+    # 例如：4空格或制表符开头的行超过3行
+]

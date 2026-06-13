@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大时钟 - 跨时空天才议会</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            color: #e0e0e0;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            margin-bottom: 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, #00d4ff, #7c3aed, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        header p {
+            color: #888;
+            margin-top: 10px;
+            font-size: 1rem;
+        }
+
+        .nav {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .nav a {
+            color: #00d4ff;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .nav a:hover {
+            text-decoration: underline;
+        }
+
+        /* 宇宙区域 */
+        .universes {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .universe {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .universe-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .universe-icon {
+            font-size: 2rem;
+        }
+
+        .universe-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .universe-math { border-top: 3px solid #7c3aed; }
+        .universe-physics { border-top: 3px solid #00d4ff; }
+        .universe-philosophy { border-top: 3px solid #10b981; }
+        .universe-science { border-top: 3px solid #f59e0b; }
+        .universe-meta { border-top: 3px solid #ec4899; }
+
+        /* 天才卡片 */
+        .genius-card {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        .genius-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateX(5px);
+        }
+
+        .genius-card.selected {
+            border-left-color: #00d4ff;
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        .genius-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .genius-symbol {
+            font-size: 1.5rem;
+            width: 40px;
+            text-align: center;
+        }
+
+        .genius-name {
+            font-weight: 600;
+        }
+
+        .genius-name-cn {
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        .genius-era {
+            font-size: 0.7rem;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .genius-quote {
+            font-size: 0.75rem;
+            color: #aaa;
+            font-style: italic;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* 议会大厅 */
+        .council-chamber {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+        }
+
+        .discussion-panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        .panel-header {
+            font-size: 1.1rem;
+            color: #00d4ff;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .topic-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            font-size: 1rem;
+            margin-bottom: 10px;
+        }
+
+        .topic-input:focus {
+            outline: none;
+            border-color: #7c3aed;
+        }
+
+        .participant-select {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .participant-chip {
+            padding: 5px 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .participant-chip:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .participant-chip.active {
+            background: linear-gradient(135deg, #7c3aed, #5b21b6);
+            color: white;
+        }
+
+        .btn-initiate {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #7c3aed, #5b21b6);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-initiate:hover {
+            transform: scale(1.02);
+        }
+
+        /* 对话区域 */
+        .dialogue-area {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 20px;
+            min-height: 500px;
+        }
+
+        .dialogue-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .dialogue-topic {
+            font-size: 1.2rem;
+            color: #00d4ff;
+        }
+
+        .opinions {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .opinion-card {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            padding: 15px;
+            border-left: 4px solid;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .opinion-math { border-left-color: #7c3aed; }
+        .opinion-physics { border-left-color: #00d4ff; }
+        .opinion-philosophy { border-left-color: #10b981; }
+        .opinion-science { border-left-color: #f59e0b; }
+        .opinion-meta { border-left-color: #ec4899; }
+
+        .opinion-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .opinion-genius {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .opinion-symbol {
+            font-size: 1.3rem;
+        }
+
+        .opinion-name {
+            font-weight: 600;
+        }
+
+        .opinion-universe {
+            font-size: 0.75rem;
+            color: #888;
+        }
+
+        .stance-badge {
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+        }
+
+        .stance-strongly-support { background: rgba(16, 185, 129, 0.3); color: #10b981; }
+        .stance-support { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+        .stance-neutral { background: rgba(107, 114, 128, 0.3); color: #9ca3af; }
+        .stance-question { background: rgba(245, 158, 11, 0.3); color: #f59e0b; }
+        .stance-oppose { background: rgba(239, 68, 68, 0.3); color: #ef4444; }
+
+        .opinion-text {
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .opinion-confidence {
+            margin-top: 10px;
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        .confidence-bar {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00d4ff, #7c3aed);
+            border-radius: 2px;
+            transition: width 0.5s ease;
+        }
+
+        /* 共识区域 */
+        .consensus-panel {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0, 212, 255, 0.1);
+            border-radius: 12px;
+            border: 1px solid rgba(0, 212, 255, 0.3);
+        }
+
+        .consensus-title {
+            font-size: 1rem;
+            color: #00d4ff;
+            margin-bottom: 10px;
+        }
+
+        .consensus-synthesis {
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .consensus-votes {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .vote-group {
+            font-size: 0.85rem;
+        }
+
+        .vote-group strong {
+            color: #10b981;
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+        }
+
+        /* 响应式 */
+        @media (max-width: 1200px) {
+            .universes {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .council-chamber {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .universes {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌌 跨时空天才议会</h1>
+            <p>让历史上最伟大的思想家进行跨时空对话</p>
+            <div class="nav">
+                <a href="/">💬 对话</a>
+                <a href="/monitor">🔬 监控</a>
+                <a href="/council">🌌 议会</a>
+            </div>
+        </header>
+
+        <!-- 宇宙区域 -->
+        <div class="universes" id="universes">
+            <!-- 动态生成 -->
+        </div>
+
+        <!-- 议会大厅 -->
+        <div class="council-chamber">
+            <!-- 左侧：发起讨论 -->
+            <div class="discussion-panel">
+                <div class="panel-header">📝 发起跨时空讨论</div>
+
+                <input type="text" class="topic-input" id="topicInput" placeholder="输入讨论主题...">
+
+                <div class="panel-header" style="font-size: 0.9rem; margin-top: 15px;">选择参与者</div>
+                <div class="participant-select" id="participantSelect">
+                    <!-- 动态生成 -->
+                </div>
+
+                <button class="btn-initiate" onclick="initiateDialogue()">🚀 发起讨论</button>
+
+                <div style="margin-top: 20px;">
+                    <div class="panel-header" style="font-size: 0.9rem;">快速选择</div>
+                    <div class="participant-select">
+                        <span class="participant-chip" onclick="selectPreset('all')">🌍 全员议会</span>
+                        <span class="participant-chip" onclick="selectPreset('math')">∑ 数学宇宙</span>
+                        <span class="participant-chip" onclick="selectPreset('physics')">⚛️ 物理宇宙</span>
+                        <span class="participant-chip" onclick="selectPreset('philosophy')">🤔 哲学宇宙</span>
+                        <span class="participant-chip" onclick="selectPreset('science')">🔬 科学宇宙</span>
+                        <span class="participant-chip" onclick="selectPreset('meta')">🏰 元宇宙</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧：对话区域 -->
+            <div class="dialogue-area">
+                <div class="dialogue-header">
+                    <span class="dialogue-topic" id="dialogueTopic">等待讨论...</span>
+                    <span id="dialogueTime" style="color: #888; font-size: 0.8rem;"></span>
+                </div>
+
+                <div class="opinions" id="opinions">
+                    <div class="empty-state">
+                        <div class="empty-icon">🌌</div>
+                        <p>选择参与者并输入主题开始讨论</p>
+                        <p style="font-size: 0.8rem; margin-top: 10px; color: #555;">
+                            历史上最伟大的思想家将在这里进行跨时空对话
+                        </p>
+                    </div>
+                </div>
+
+                <div class="consensus-panel" id="consensusPanel" style="display: none;">
+                    <div class="consensus-title">⚖️ 议会共识</div>
+                    <div class="consensus-synthesis" id="consensusSynthesis"></div>
+                    <div class="consensus-votes" id="consensusVotes"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 天才数据
+        const geniuses = {
+            mathematics: [
+                { id: 'euler', symbol: '∑', name: 'Euler', name_cn: '欧拉', era: '1707-1783', quote: 'e^(iπ) + 1 = 0' },
+                { id: 'gauss', symbol: '∫', name: 'Gauss', name_cn: '高斯', era: '1777-1855', quote: '数学是科学的女王' },
+                { id: 'riemann', symbol: 'ζ', name: 'Riemann', name_cn: '黎曼', era: '1826-1866', quote: '黎曼ζ函数的零点' },
+                { id: 'godel', symbol: '⊢', name: 'Gödel', name_cn: '哥德尔', era: '1906-1978', quote: '不完备性定理' },
+            ],
+            physics: [
+                { id: 'newton', symbol: 'F', name: 'Newton', name_cn: '牛顿', era: '1643-1727', quote: '站在巨人的肩膀上' },
+                { id: 'einstein', symbol: 'E', name: 'Einstein', name_cn: '爱因斯坦', era: '1879-1955', quote: '想象力比知识更重要' },
+                { id: 'bohr', symbol: 'ℏ', name: 'Bohr', name_cn: '玻尔', era: '1885-1962', quote: '相反的事物是互补的' },
+                { id: 'schrodinger', symbol: 'ψ', name: 'Schrödinger', name_cn: '薛定谔', era: '1887-1961', quote: '猫既死又活' },
+            ],
+            philosophy: [
+                { id: 'socrates', symbol: '¿', name: 'Socrates', name_cn: '苏格拉底', era: '前470-399', quote: '我一无所知' },
+                { id: 'aristotle', symbol: '∀', name: 'Aristotle', name_cn: '亚里士多德', era: '前384-322', quote: '人是理性的动物' },
+                { id: 'kant', symbol: 'λ', name: 'Kant', name_cn: '康德', era: '1724-1804', quote: '头顶的星空，心中的道德律' },
+                { id: 'wittgenstein', symbol: '⌀', name: 'Wittgenstein', name_cn: '维特根斯坦', era: '1889-1951', quote: '凡不可说的，必须沉默' },
+            ],
+            science: [
+                { id: 'darwin', symbol: '→', name: 'Darwin', name_cn: '达尔文', era: '1809-1882', quote: '物竞天择，适者生存' },
+                { id: 'turing', symbol: '⚙', name: 'Turing', name_cn: '图灵', era: '1912-1954', quote: '机器能思考吗？' },
+                { id: 'von_neumann', symbol: '⟨', name: 'von Neumann', name_cn: '冯诺依曼', era: '1903-1957', quote: '用四种语言思考' },
+                { id: 'shannon', symbol: 'H', name: 'Shannon', name_cn: '香农', era: '1916-2001', quote: '信息是不确定性的消除' },
+            ],
+            meta: [
+                { id: 'black_tower', symbol: '🏰', name: 'BlackTower', name_cn: '黑塔', era: '永恒', quote: '不破不立' },
+                { id: 'screwllum', symbol: '🔧', name: 'Screwllum', name_cn: '螺丝咕姆', era: '永恒', quote: '安全第一' },
+                { id: 'latio', symbol: '📐', name: 'Latio', name_cn: '拉蒂奥', era: '永恒', quote: '优雅即真理' },
+            ]
+        };
+
+        const universeInfo = {
+            mathematics: { icon: '∑', title: '数学宇宙', class: 'universe-math' },
+            physics: { icon: '⚛️', title: '物理宇宙', class: 'universe-physics' },
+            philosophy: { icon: '🤔', title: '哲学宇宙', class: 'universe-philosophy' },
+            science: { icon: '🔬', title: '科学宇宙', class: 'universe-science' },
+            meta: { icon: '🏰', title: '元宇宙', class: 'universe-meta' },
+        };
+
+        let selectedParticipants = new Set();
+
+        // 初始化
+        function init() {
+            renderUniverses();
+            renderParticipantSelect();
+        }
+
+        // 渲染宇宙
+        function renderUniverses() {
+            const container = document.getElementById('universes');
+            let html = '';
+
+            for (const [key, info] of Object.entries(universeInfo)) {
+                const members = geniuses[key];
+                html += `
+                    <div class="universe ${info.class}">
+                        <div class="universe-header">
+                            <span class="universe-icon">${info.icon}</span>
+                            <span class="universe-title">${info.title}</span>
+                        </div>
+                        ${members.map(g => `
+                            <div class="genius-card" onclick="toggleParticipant('${g.id}')">
+                                <div class="genius-header">
+                                    <span class="genius-symbol">${g.symbol}</span>
+                                    <div>
+                                        <div class="genius-name">${g.name}</div>
+                                        <div class="genius-name-cn">${g.name_cn}</div>
+                                    </div>
+                                </div>
+                                <div class="genius-era">${g.era}</div>
+                                <div class="genius-quote">"${g.quote}"</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+        }
+
+        // 渲染参与者选择
+        function renderParticipantSelect() {
+            const container = document.getElementById('participantSelect');
+            let html = '';
+
+            for (const [universe, members] of Object.entries(geniuses)) {
+                for (const g of members) {
+                    html += `<span class="participant-chip" data-id="${g.id}" onclick="toggleParticipantChip('${g.id}')">${g.symbol} ${g.name_cn}</span>`;
+                }
+            }
+
+            container.innerHTML = html;
+        }
+
+        // 切换参与者
+        function toggleParticipant(id) {
+            if (selectedParticipants.has(id)) {
+                selectedParticipants.delete(id);
+            } else {
+                selectedParticipants.add(id);
+            }
+            updateSelectionUI();
+        }
+
+        function toggleParticipantChip(id) {
+            toggleParticipant(id);
+        }
+
+        function updateSelectionUI() {
+            document.querySelectorAll('.participant-chip').forEach(chip => {
+                const id = chip.dataset.id;
+                if (selectedParticipants.has(id)) {
+                    chip.classList.add('active');
+                } else {
+                    chip.classList.remove('active');
+                }
+            });
+        }
+
+        // 预设选择
+        function selectPreset(preset) {
+            selectedParticipants.clear();
+
+            if (preset === 'all') {
+                for (const members of Object.values(geniuses)) {
+                    members.forEach(g => selectedParticipants.add(g.id));
+                }
+            } else {
+                geniuses[preset].forEach(g => selectedParticipants.add(g.id));
+            }
+
+            updateSelectionUI();
+        }
+
+        // 发起讨论
+        async function initiateDialogue() {
+            const topic = document.getElementById('topicInput').value.trim();
+            if (!topic) {
+                alert('请输入讨论主题');
+                return;
+            }
+
+            if (selectedParticipants.size === 0) {
+                alert('请至少选择一位天才参与讨论');
+                return;
+            }
+
+            document.getElementById('dialogueTopic').textContent = topic;
+            document.getElementById('dialogueTime').textContent = new Date().toLocaleString('zh-CN');
+
+            // 清空观点区域
+            const opinionsContainer = document.getElementById('opinions');
+            opinionsContainer.innerHTML = '';
+
+            // 为每个参与者生成观点
+            const participants = Array.from(selectedParticipants);
+            for (let i = 0; i < participants.length; i++) {
+                const id = participants[i];
+                await new Promise(resolve => setTimeout(resolve, 300)); // 动画延迟
+
+                const opinion = await generateOpinion(id, topic);
+                addOpinion(opinion);
+            }
+
+            // 生成共识
+            generateConsensus(participants);
+        }
+
+        // 生成观点（调用后端 API）
+        async function generateOpinion(geniusId, topic) {
+            try {
+                const response = await fetch('/council/opinion', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ genius: geniusId, topic: topic })
+                });
+                return await response.json();
+            } catch (error) {
+                // 如果 API 不可用，使用模拟数据
+                return generateMockOpinion(geniusId, topic);
+            }
+        }
+
+        // 模拟观点生成
+        function generateMockOpinion(geniusId, topic) {
+            const genius = findGenius(geniusId);
+            if (!genius) return null;
+
+            const opinions = {
+                euler: { opinion: `从数学角度看，我们需要寻找「${topic}」背后的统一模式。所有看似无关的现象，可能都遵循同一个优美的数学公式。`, stance: 'support', confidence: 0.85 },
+                gauss: { opinion: `对于「${topic}」，我们需要严格的证明。不能仅凭直觉，必须建立在坚实的数学基础之上。`, stance: 'question', confidence: 0.90 },
+                riemann: { opinion: `「${topic}」可以在更高维的空间中理解。几何直觉告诉我们，答案可能在维度之间的连接中。`, stance: 'support', confidence: 0.80 },
+                godel: { opinion: `任何关于「${topic}」的系统都可能存在不完备性。我们必须接受某些真理是无法证明的。`, stance: 'neutral', confidence: 0.88 },
+                newton: { opinion: `「${topic}」应该遵循基本的物理定律。我主张用数学语言描述其运动规律。`, stance: 'support', confidence: 0.85 },
+                einstein: { opinion: `让我们做一个思想实验：如果「${topic}」的假设成立，会带来什么矛盾？这可能是理解本质的关键。`, stance: 'question', confidence: 0.92 },
+                bohr: { opinion: `关于「${topic}」，存在互补的视角。我们不能同时精确把握所有方面，但可以通过不同角度接近真相。`, stance: 'neutral', confidence: 0.80 },
+                schrodinger: { opinion: `「${topic}」的演化应该用波函数描述。状态不是确定的，而是概率的叠加。`, stance: 'support', confidence: 0.82 },
+                socrates: { opinion: `什么是「${topic}」的本质？我们真的理解它吗？还是只是在用词语描述我们不理解的东西？`, stance: 'question', confidence: 0.70 },
+                aristotle: { opinion: `对「${topic}」进行分类：它属于哪个范畴？是实体、性质、还是关系？清晰的分类是理解的第一步。`, stance: 'support', confidence: 0.82 },
+                kant: { opinion: `我们关于「${topic}」的认知，有多少来自事物本身，又有多少来自我们的先验认知结构？`, stance: 'neutral', confidence: 0.78 },
+                wittgenstein: { opinion: `关于「${topic}」的讨论有意义吗？我们的语言清晰吗？许多问题源于语言的误用。`, stance: 'question', confidence: 0.75 },
+                darwin: { opinion: `「${topic}」是如何演化的？有什么选择压力？理解它的演化历史，就能理解它的现状。`, stance: 'support', confidence: 0.80 },
+                turing: { opinion: `「${topic}」可以被计算吗？是否存在一个算法来处理它？这是问题的核心。`, stance: 'question', confidence: 0.88 },
+                von_neumann: { opinion: `「${topic}」可以用博弈论分析。各方的策略和均衡点在哪里？`, stance: 'support', confidence: 0.85 },
+                shannon: { opinion: `「${topic}」包含多少信息？熵是多少？量化信息是理解的第一步。`, stance: 'support', confidence: 0.85 },
+                black_tower: { opinion: `「${topic}」的创新价值很高，值得冒险探索！不破不立！`, stance: 'strongly-support', confidence: 0.80 },
+                screwllum: { opinion: `在执行「${topic}」之前，必须验证所有假设。安全第一，不能冒险。`, stance: 'question', confidence: 0.85 },
+                latio: { opinion: `「${topic}」的结构是否优雅？简洁？对称？形式之美即真理之显现。`, stance: 'neutral', confidence: 0.75 },
+            };
+
+            const data = opinions[geniusId] || { opinion: `关于「${topic}」，我需要更多信息才能做出判断。`, stance: 'neutral', confidence: 0.5 };
+
+            return {
+                genius: geniusId,
+                symbol: genius.symbol,
+                name: genius.name,
+                name_cn: genius.name_cn,
+                universe: getUniverse(geniusId),
+                opinion: data.opinion,
+                stance: data.stance,
+                confidence: data.confidence
+            };
+        }
+
+        // 辅助函数
+        function findGenius(id) {
+            for (const members of Object.values(geniuses)) {
+                const found = members.find(g => g.id === id);
+                if (found) return found;
+            }
+            return null;
+        }
+
+        function getUniverse(id) {
+            for (const [universe, members] of Object.entries(geniuses)) {
+                if (members.find(g => g.id === id)) {
+                    return universe;
+                }
+            }
+            return 'meta';
+        }
+
+        // 添加观点到界面
+        function addOpinion(opinion) {
+            const container = document.getElementById('opinions');
+            const stanceClass = `stance-${opinion.stance.replace('_', '-')}`;
+            const universeClass = `opinion-${opinion.universe}`;
+
+            const html = `
+                <div class="opinion-card ${universeClass}">
+                    <div class="opinion-header">
+                        <div class="opinion-genius">
+                            <span class="opinion-symbol">${opinion.symbol}</span>
+                            <div>
+                                <div class="opinion-name">${opinion.name_cn} (${opinion.name})</div>
+                                <div class="opinion-universe">${getUniverseName(opinion.universe)}</div>
+                            </div>
+                        </div>
+                        <span class="stance-badge ${stanceClass}">${getStanceName(opinion.stance)}</span>
+                    </div>
+                    <div class="opinion-text">${opinion.opinion}</div>
+                    <div class="opinion-confidence">
+                        置信度: ${(opinion.confidence * 100).toFixed(0)}%
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" style="width: ${opinion.confidence * 100}%"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            container.innerHTML += html;
+        }
+
+        function getUniverseName(universe) {
+            const names = {
+                mathematics: '数学宇宙',
+                physics: '物理宇宙',
+                philosophy: '哲学宇宙',
+                science: '科学宇宙',
+                meta: '元宇宙'
+            };
+            return names[universe] || '未知';
+        }
+
+        function getStanceName(stance) {
+            const names = {
+                'strongly-support': '强烈支持',
+                'support': '支持',
+                'neutral': '中立',
+                'question': '质疑',
+                'oppose': '反对',
+                'strongly-oppose': '强烈反对'
+            };
+            return names[stance] || '未知';
+        }
+
+        // 生成共识
+        function generateConsensus(participants) {
+            const panel = document.getElementById('consensusPanel');
+            panel.style.display = 'block';
+
+            document.getElementById('consensusSynthesis').textContent =
+                '综合各方观点，议会认为这个主题值得进一步探索，但需要保持审慎态度。数学家强调严格证明的重要性，物理学家建议进行思想实验，哲学家提醒我们要澄清概念，科学家则关注可验证性。';
+
+            document.getElementById('consensusVotes').innerHTML = `
+                <div class="vote-group"><strong>支持:</strong> ${Math.floor(participants.length * 0.6)} 位</div>
+                <div class="vote-group"><strong>保留:</strong> ${Math.floor(participants.length * 0.3)} 位</div>
+                <div class="vote-group"><strong>反对:</strong> ${Math.floor(participants.length * 0.1)} 位</div>
+            `;
+        }
+
+        // 启动
+        init();
+    </script>
+</body>
+</html>

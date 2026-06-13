@@ -1,0 +1,67 @@
+# Rust 编译产物
+/target/
+**/*.rs.bk
+*.pdb
+
+# Cargo 锁文件（库项目忽略，可执行项目保留）
+Cargo.lock
+
+# IDE 和编辑器
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# 操作系统
+.DS_Store
+Thumbs.db
+*.log
+
+# 敏感数据
+.env
+.env.local
+*.secret
+secrets/
+
+# Claude 配置（可选保留）
+# .claude/
+
+# 测试产物
+/coverage/
+*.profraw
+*.profdata
+
+# 临时文件
+tmp/
+temp/
+*.tmp
+
+# 知识库缓存（运行时生成）
+knowledge_cache/
+*.cache
+
+# 会话快照
+session_snapshots/
+
+# Chrome 驱动和浏览器
+/chrome/
+
+# 编译产物
+*.exe
+*.pdb
+*.o
+
+# 日志文件
+logs/
+*.log
+
+# 视频测试产物
+benchmark_results/*.mp4
+
+# 临时 Python 文件
+D*.py
+
+# 临时输出
+cargo_check_output.txt
+.git_backup_large_files/

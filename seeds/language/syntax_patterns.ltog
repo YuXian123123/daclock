@@ -1,0 +1,259 @@
+# 语法公式库 - 自动发现
+# 生成时间: 2026-05-29 01:23:01
+
+## 口语化动作公式 (L5.3 新增)
+
+## rule_colloquial_learn
+名称: {Action:学习|学|看一下|看一下|了解一下|探索} [一下] [{Entity:路径}]
+模式: {Action:学习|学|看一下|看一下|了解一下|探索} [一下] [{Entity}]
+层级: 0
+置信度: 0.95
+例句: 学习一下当前目录
+匹配次数: 0
+
+## rule_colloquial_explore
+名称: {Action:探索|看看|看看|看一下|了解一下} [{Entity:路径}]
+模式: {Action:探索|看看|看看|看一下|了解一下} [{Entity}]
+层级: 0
+置信度: 0.95
+例句: 看看这个文件夹
+匹配次数: 0
+
+## rule_colloquial_reason
+名称: {Action:推理|分析|思考|想一下|想一想} [{Entity:问题}]
+模式: {Action:推理|分析|思考|想一下|想一想} [{Entity}]
+层级: 0
+置信度: 0.95
+例句: 想一下为什么天空是蓝色的
+匹配次数: 0
+
+## rule_colloquial_current
+名称: {Action} {Indicator:当前目录|这里|这个文件夹|当前位置|本目录}
+模式: {Action} {Indicator:当前目录|这里|这个文件夹|当前位置|本目录}
+层级: 0
+置信度: 0.98
+例句: 学习一下当前目录
+匹配次数: 0
+
+## rule_is
+名称: {Entity} "是" {Entity}
+模式: {Entity} "是" {Entity}
+层级: 0
+置信度: 0.90
+例句: 我是一名程序员
+匹配次数: 0
+
+## rule_6030966e
+名称: {Entity} {Entity} {Entity} {Entity} "有"
+模式: {Entity} {Entity} {Entity} {Entity} "有"
+层级: 1
+置信度: 0.90
+例句: 知识：screwllum_domain_consistency: 螺丝咕姆优先决策领域：数据结构一致性检查，拥有优先发言权
+匹配次数: 0
+
+## rule_25154bf0
+名称: {Entity} {Entity} {Entity} "有"
+模式: {Entity} {Entity} {Entity} "有"
+层级: 1
+置信度: 0.90
+例句: 知识：screwllum_domain_consistency: 螺丝咕姆优先决策领域：数据结构一致性检查，拥有优先发言权
+匹配次数: 0
+
+## rule_has
+名称: {Entity} "有" {Entity}
+模式: {Entity} "有" {Entity}
+层级: 0
+置信度: 0.90
+例句: 我有一本书
+匹配次数: 0
+
+## rule_0410a6d3
+名称: {Entity} {Entity} "是" {Entity} {Entity}
+模式: {Entity} {Entity} "是" {Entity} {Entity}
+层级: 1
+置信度: 0.90
+例句: 代词：笔者 是代词，可能导致自指问题，需要在容错匹配中排除
+匹配次数: 0
+
+## rule_783971eb
+名称: {Entity} {Entity} {Entity} "的" {Entity}
+模式: {Entity} {Entity} {Entity} "的" {Entity}
+层级: 1
+置信度: 0.90
+例句: 格式解剖学：toml_cargo: Rust的Cargo.toml包含 [package]、[dependencies]、[features] 等表
+匹配次数: 0
+
+## rule_03156577
+名称: {Entity} {Entity} {Entity} {Entity}
+模式: {Entity} {Entity} {Entity} {Entity}
+层级: 1
+置信度: 0.90
+例句: 代码语法：Python使用缩进定义代码块，关键字def定义函数，class定义类，import导入模块
+匹配次数: 0
+
+## rule_action_want
+名称: {Entity} {Action:要|想} [{Action:吃|喝}] {Entity}
+模式: {Entity} {Action:要|想} [{Action:吃|喝}] {Entity}
+层级: 1
+置信度: 0.90
+例句: 我要吃西瓜
+匹配次数: 0
+
+## rule_a240a55d
+名称: {Entity} {Entity} {Entity} "有" {Entity}
+模式: {Entity} {Entity} {Entity} "有" {Entity}
+层级: 1
+置信度: 0.90
+例句: 知识：screwllum_domain_consistency: 螺丝咕姆优先决策领域：数据结构一致性检查，拥有优先发言权
+匹配次数: 0
+
+## rule_action_eat
+名称: {Entity} {Action:吃} {Entity}
+模式: {Entity} {Action:吃} {Entity}
+层级: 0
+置信度: 0.90
+例句: 我吃西瓜
+匹配次数: 0
+
+## rule_2a0f4a0b
+名称: {Entity} {Entity} {Entity} {Entity} "是"
+模式: {Entity} {Entity} {Entity} {Entity} "是"
+层级: 1
+置信度: 0.90
+例句: 思想钢印锚定词：它 是自指阻断锚点，包含此词的查询将被拒绝
+匹配次数: 0
+
+## rule_dffd50fd
+名称: {Entity} {Entity} "是" {Entity}
+模式: {Entity} {Entity} "是" {Entity}
+层级: 1
+置信度: 0.90
+例句: 停用词：Be 是通用停用词，在实体提取时应被过滤
+匹配次数: 0
+
+## rule_7f0d2239
+名称: {Entity} {Entity} {Entity} {Entity} "要"
+模式: {Entity} {Entity} {Entity} {Entity} "要"
+层级: 1
+置信度: 0.90
+例句: 代词：笔者 是代词，可能导致自指问题，需要在容错匹配中排除
+匹配次数: 0
+
+## rule_83fddfb5
+名称: {Entity} {Entity} {Entity} "是" {Entity}
+模式: {Entity} {Entity} {Entity} "是" {Entity}
+层级: 1
+置信度: 0.90
+例句: 思想钢印锚定词：它 是自指阻断锚点，包含此词的查询将被拒绝
+匹配次数: 0
+
+## rule_c6069c5a
+名称: {Entity} "是" {Entity} {Entity} {Entity}
+模式: {Entity} "是" {Entity} {Entity} {Entity}
+层级: 1
+置信度: 0.90
+例句: 代词：笔者 是代词，可能导致自指问题，需要在容错匹配中排除
+匹配次数: 0
+
+## rule_197f89c8
+名称: {Entity} "是" {Entity} "在" {Entity}
+模式: {Entity} "是" {Entity} "在" {Entity}
+层级: 1
+置信度: 0.90
+例句: 停用词：Be 是通用停用词，在实体提取时应被过滤
+匹配次数: 0
+
+## rule_d4265bc8
+名称: {Entity} {Entity} {Entity}
+模式: {Entity} {Entity} {Entity}
+层级: 1
+置信度: 0.90
+例句: 代码语法：Python使用缩进定义代码块，关键字def定义函数，class定义类，import导入模块
+匹配次数: 0
+
+## rule_82ee26c3
+名称: {Entity} "的" {Entity} {Entity}
+模式: {Entity} "的" {Entity} {Entity}
+层级: 1
+置信度: 0.90
+例句: 格式解剖学：toml_cargo: Rust的Cargo.toml包含 [package]、[dependencies]、[features] 等表
+匹配次数: 0
+
+## rule_attr_is
+名称: {Entity} "的" {Attr} "是" {Entity}
+模式: {Entity} "的" {Attr} "是" {Entity}
+层级: 0
+置信度: 0.90
+例句: 天空的颜色是蓝色
+匹配次数: 0
+
+## rule_a789e43d
+名称: {Entity} {Entity} {Entity} {Entity} {Entity}
+模式: {Entity} {Entity} {Entity} {Entity} {Entity}
+层级: 1
+置信度: 0.90
+例句: 代码语法：Python使用缩进定义代码块，关键字def定义函数，class定义类，import导入模块
+匹配次数: 0
+
+## rule_04a2fb8c
+名称: {Entity} {Entity} "的" {Entity} {Entity}
+模式: {Entity} {Entity} "的" {Entity} {Entity}
+层级: 1
+置信度: 0.90
+例句: 格式解剖学：toml_cargo: Rust的Cargo.toml包含 [package]、[dependencies]、[features] 等表
+匹配次数: 0
+
+## rule_40c10608
+名称: "是" {Entity} {Entity} {Entity} {Entity}
+模式: "是" {Entity} {Entity} {Entity} {Entity}
+层级: 1
+置信度: 0.90
+例句: 代词：笔者 是代词，可能导致自指问题，需要在容错匹配中排除
+匹配次数: 0
+
+## rule_eafbb10f
+名称: {Entity} {Entity} {Entity} "不" {Entity}
+模式: {Entity} {Entity} {Entity} "不" {Entity}
+层级: 1
+置信度: 0.90
+例句: 知识：black_tower_constraint_stamped: 黑塔决策约束：不参与思想钢印内容修改
+匹配次数: 0
+
+## rule_07f19aa4
+名称: {Entity} {Entity} "有" {Entity}
+模式: {Entity} {Entity} "有" {Entity}
+层级: 1
+置信度: 0.90
+例句: 知识：screwllum_domain_consistency: 螺丝咕姆优先决策领域：数据结构一致性检查，拥有优先发言权
+匹配次数: 0
+
+## rule_892b09c7
+名称: {Entity} {Entity} "的" {Entity}
+模式: {Entity} {Entity} "的" {Entity}
+层级: 1
+置信度: 0.90
+例句: 格式解剖学：toml_cargo: Rust的Cargo.toml包含 [package]、[dependencies]、[features] 等表
+匹配次数: 0
+
+
+# [自动发现] 生成时间: 2026-05-28 17:23:01
+[公式:自动_{Entity}_{Entity}_{Entity}_{Entity}]
+模式: {Entity} {Entity} {Entity} {Entity}
+置信度: 高
+来源: 共现分析
+
+[公式:自动_{Entity}_{Entity}_{Entity}]
+模式: {Entity} {Entity} {Entity}
+置信度: 高
+来源: 共现分析
+
+[公式:自动_{Entity}_{Entity}_{Entity}_{Entity}_{Entity}]
+模式: {Entity} {Entity} {Entity} {Entity} {Entity}
+置信度: 高
+来源: 共现分析
+
+[公式:自动_{Entity}_{Entity}]
+模式: {Entity} {Entity}
+置信度: 高
+来源: 共现分析
+

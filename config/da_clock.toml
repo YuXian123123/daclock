@@ -1,0 +1,62 @@
+# 大时钟配置文件
+# DaClock Configuration File
+#
+# 此文件包含大时钟系统的可配置参数。
+# 修改此文件后重启程序生效。
+
+[canvas]
+# 推理画布配置
+# 最大推理深度
+max_depth = 10
+# 并行分支阈值
+parallel_branch_threshold = 0.7
+# 默认置信度阈值
+default_confidence_threshold = 0.7
+# 最大并行分支数
+max_parallel_branches = 3
+
+[creation]
+# 创造引擎配置
+# 噪声比例（用于概念发酵）
+noise_ratio = 0.3
+# 强相关性阈值
+strong_threshold = 0.7
+# 默认关系因子
+default_relation_factor = 0.5
+
+[probe]
+# 探针配置
+# 小文件阈值（字节）
+small_file_threshold = 10240  # 10KB
+# 高熵目录列表（自动跳过）
+high_entropy_dirs = [
+    ".git", "node_modules", "target", "__pycache__",
+    "dist", "build", "out", ".cache", ".npm", ".cargo",
+    "vendor", "third_party", ".venv", "venv"
+]
+
+[cognis]
+# 认知素解析器配置
+# 最小解析成功比例阈值
+min_parse_success_ratio = 0.5
+# 最大编辑距离（用于模糊匹配）
+max_edit_distance = 2
+
+[search]
+# 搜索引擎配置
+# 默认引擎：百度搜索（开箱即用）
+engine = "baidu"
+
+# 可选：本地知识库搜索
+# engine = "local"
+
+# 本地搜索最大结果数
+local_max_results = 10
+
+[search.baidu]
+# 搜索结果数量
+max_results = 5
+# 两次搜索冷却时间（秒），避免触发速率限制
+cooldown_seconds = 3
+# 是否优先使用百度百科（mobile页面更轻量）
+prefer_baike = true

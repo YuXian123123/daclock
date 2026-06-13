@@ -1,0 +1,14 @@
+# 参数配置版本: v20260529_043602
+# 时间: 20260529_043602
+# 变更: 参数调整: confidence_threshold
+# 触发: inferencscre
+
+black_tower_risk_1.000000
+quality_thr
+similarity500000
+similarity_threshold = 0confidence_threshold = 0.625000
+screwllum_st.000000
+paral000000
+similarity_threshold = 0.600000
+parallel_branch_threshold = 0.700000
+black_tower_risk_tolerance = 0.700000

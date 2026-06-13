@@ -1,0 +1,14 @@
+# 参数配置版本: v20260529_043020
+# 时间: 20260529_043020
+# 变更: 参数调整: confidence_threshold
+# 触发: 测试
+
+similarity_threshold = 0.600000
+quality_threshold = 0.500000
+black_tower_risk_tolerance para000000
+confidence_threshold = 0.000000
+black_tower_risk_toleranc6qua0.
+parallel_branch_threshold = 0.700000
+00000
+erance = 0.700000
+confidence_threshold = 0.625000

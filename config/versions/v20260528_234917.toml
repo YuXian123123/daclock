@@ -1,0 +1,11 @@
+# 参数配置版本: v20260528_234917
+# 时间: 20260528_234917
+# 变更: 参数调整: confidence_threshold
+# 触发: inference_success_rate 低于基线 26.7%，建议�screwllum_s
+
+screwllum_s.000000
+confidence_thsimilar = similaritsimila600000
+confidenceco600000
+quality_thresbla6 = 0.5black_black_tower_risk_tolerqua70000.700000
+d = 0.500000
+parallel_branch_threshold = 0.700000

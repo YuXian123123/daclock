@@ -1,0 +1,116 @@
+# TOML 格式解剖学
+# TOML Format Anatomy
+#
+# 描述 TOML (Tom's Obvious Minimal Language) 配置格式的结构和实体提取规则。
+# TOML 是一种易于阅读的配置文件格式，广泛用于 Rust Cargo 和 Python 项目配置。
+
+# ========================================
+# TOML 文档结构
+# ========================================
+
+# 基本结构
+toml_document: TOML文档由键值对、表和数组表组成，顺序敏感，前面的值可以被后面引用。支持UTF-8编码。
+toml_key_value: TOML键值对使用等号分隔，格式为 key = value。键名裸露或使用引号，值可以是多种类型。
+toml_assignment: TOML赋值即键值对定义，等号两侧可以有空格，值必须在新行或文档末尾结束。
+
+# ========================================
+# TOML 表结构
+# ========================================
+
+# 表定义
+toml_table: TOML表使用方括号定义，格式为 [表名]。表包含多个键值对，直到下一个表定义或文档末尾。
+toml_table_name: TOML表名可以是裸键或点分隔路径，如 [database] 或 [database.connection]。点分隔表示嵌套结构。
+toml_dotted_key: TOML点分隔键表示嵌套结构，database.host 等价于 database 表内的 host 键。支持多层嵌套。
+
+# 表数组
+toml_array_table: TOML表数组使用双方括号定义，格式为 [[表名]]。每个 [[表名]] 定义数组的一个元素。
+toml_array_element: TOML表数组的每个定义追加一个元素到数组，元素包含后续键值对直到下一个表定义。
+
+# ========================================
+# TOML 数据类型
+# ========================================
+
+# 基本类型
+toml_string: TOML字符串支持四种形式：基本字符串"双引号"、多行字符串"""三重双引号"""、字面量字符串'单引号'、多行字面量字符串'''三重单引号'''。
+toml_integer: TOML整数支持十进制(123)、十六进制(0x1F)、八进制(0o17)、二进制(0b101)格式。支持下划线分隔。
+toml_float: TOML浮点数支持小数点(3.14)、科学计数法(1e10)、特殊值(+inf, -inf, nan)。
+toml_boolean: TOML布尔值只有 true 和 false 两个值，必须小写。
+toml_datetime: TOML日期时间支持偏移日期时间(1979-05-27T07:32:00Z)、本地日期时间、本地日期、本地时间格式。
+
+# 复合类型
+toml_array: TOML数组使用方括号定义，格式为 [值1, 值2]。支持多行、尾逗号、嵌套数组。值类型必须一致。
+toml_inline_table: TOML内联表使用花括号定义，格式为 {键 = 值, 键2 = 值2}。紧凑但不可多行。
+
+# ========================================
+# TOML 字符串详解
+# ========================================
+
+# 基本字符串
+toml_basic_string: TOML基本字符串使用双引号包裹，支持转义字符：\t, \n, \r, \\, \", \uXXXX, \UXXXXXXXX。
+toml_escape_sequence: TOML转义序列以反斜杠开始，支持常见转义和Unicode转义。无效转义会导致解析错误。
+
+# 多行字符串
+toml_multiline_string: TOML多行字符串使用三重双引号包裹，保留换行符，支持在行尾使用 \ 避免换行。
+toml_multiline_literal: TOML多行字面量字符串使用三重单引号包裹，不处理转义，内容原样保留。
+
+# 字面量字符串
+toml_literal_string: TOML字面量字符串使用单引号包裹，不处理任何转义，内容原样保留。不能包含单引号。
+
+# ========================================
+# TOML 键名规则
+# ========================================
+
+toml_bare_key: TOML裸键只包含字母、数字、下划线和连字符，如 key_name、key-name、2024。不需要引号。
+toml_quoted_key: TOML引号键使用基本字符串或字面量字符串包裹，可以包含任意Unicode字符，如 "键名"。
+toml_mixed_key: TOML键可以混合裸键和引号键，如 database."connection.host"。
+
+# ========================================
+# TOML 特殊语法
+# ========================================
+
+# 注释
+toml_comment: TOML注释以井号开头，从#到行尾都是注释内容。注释可以出现在行的任何位置。
+
+# 表达式
+toml_expression: TOML表达式即键值对定义，格式为 键 = 值。每个表达式独占一行或使用逗号分隔（内联表）。
+
+# 扩展表
+toml_table_extension: TOML允许后续定义同名表来扩展表内容，但不能重复定义相同键。
+
+# ========================================
+# TOML 实体提取规则
+# ========================================
+
+# 表实体
+toml_table_entity: TOML表应被识别为配置实体，表名为实体类型，表内键值对为实体属性。
+toml_nested_table_entity: TOML嵌套表应被识别为嵌套实体，点分隔路径表示实体层级关系。
+
+# 表数组实体
+toml_array_entity: TOML表数组应被识别为实体集合，每个表数组元素是一个独立实体，共享相同的实体类型。
+toml_array_item_entity: TOML表数组的每个元素应被识别为集合中的实体，元素属性由元素内的键值对定义。
+
+# 键值实体
+toml_kv_entity: TOML键值对应被识别为属性，键为属性名称，值为属性值。值类型决定属性类型。
+toml_value_entity: TOML复杂值（数组、内联表）应被识别为复合属性，可以进一步分解为子属性。
+
+# 字符串实体
+toml_string_entity: TOML字符串值应被识别为文本属性，支持提取嵌入的路径、URL、标识符等子实体。
+
+# 特殊字段识别
+toml_name_field: TOML配置中常见的名称字段包括 name、title、id、label，这些值应被优先识别为实体名称。
+toml_path_field: TOML配置中常见的路径字段包括 path、dir、file、root，这些值应被识别为文件系统路径实体。
+toml_url_field: TOML配置中常见的URL字段包括 url、uri、endpoint、host，这些值应被识别为网络地址实体。
+
+# ========================================
+# TOML 常见应用场景
+# ========================================
+
+# Cargo.toml
+toml_cargo: Rust的Cargo.toml包含 [package]、[dependencies]、[features] 等表。package表定义项目元数据。
+toml_cargo_dep: Cargo.toml的dependencies可以是简单版本号或详细配置表，如 [dependencies.serde]。
+
+# pyproject.toml
+toml_pyproject: Python的pyproject.toml包含 [tool]、[project]、[build-system] 等表。广泛用于项目配置。
+
+# 配置文件
+toml_config: TOML配置文件通常包含应用设置、数据库连接、服务器配置等，每个表定义一类配置。

@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大时钟 - 通用认知引擎</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #e0e0e0;
+        }
+
+        .main-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* 左侧聊天区域 */
+        .chat-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            max-width: 55%;
+        }
+
+        /* 右侧思维监控面板 */
+        .mind-monitor {
+            width: 45%;
+            background: rgba(0, 0, 0, 0.3);
+            border-left: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            text-align: center;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 15px;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(90deg, #00d4ff, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        header p {
+            color: #888;
+            margin-top: 5px;
+            font-size: 0.85rem;
+        }
+
+        /* 状态栏 */
+        .status-bar {
+            display: flex;
+            gap: 12px;
+            padding: 10px 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            font-size: 0.8rem;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .status-item .label { color: #888; }
+        .status-item .value { color: #00d4ff; font-weight: 600; }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* 消息区域 */
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .message {
+            margin-bottom: 12px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user { text-align: right; }
+
+        .message-bubble {
+            display: inline-block;
+            max-width: 85%;
+            padding: 10px 14px;
+            border-radius: 16px;
+            text-align: left;
+            line-height: 1.5;
+            font-size: 0.9rem;
+        }
+
+        .message.user .message-bubble {
+            background: linear-gradient(135deg, #7c3aed, #5b21b6);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.assistant .message-bubble {
+            background: rgba(255, 255, 255, 0.1);
+            color: #e0e0e0;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message-time {
+            font-size: 0.7rem;
+            color: #666;
+            margin-top: 3px;
+        }
+
+        /* 建议区域 */
+        .suggestions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .suggestion-chip {
+            padding: 5px 10px;
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 14px;
+            font-size: 0.75rem;
+            color: #00d4ff;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .suggestion-chip:hover {
+            background: rgba(0, 212, 255, 0.2);
+            border-color: #00d4ff;
+        }
+
+        /* 输入区域 */
+        .input-area {
+            display: flex;
+            gap: 10px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+        }
+
+        .input-area input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-area input:focus { border-color: #7c3aed; }
+        .input-area input::placeholder { color: #666; }
+
+        .input-area button {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #7c3aed, #5b21b6);
+            border: none;
+            border-radius: 20px;
+            color: white;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .input-area button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.4);
+        }
+
+        .input-area button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* 加载动画 */
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 10px 14px;
+        }
+
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: #666;
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        /* ====== 思维监控面板样式 ====== */
+
+        .monitor-header {
+            padding: 15px 20px;
+            background: rgba(124, 58, 237, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .monitor-header h2 {
+            font-size: 1.1rem;
+            color: #00d4ff;
+            margin-bottom: 5px;
+        }
+
+        .monitor-header p {
+            font-size: 0.75rem;
+            color: #888;
+        }
+
+        /* Tab 切换 */
+        .tab-container {
+            display: flex;
+            background: rgba(0, 0, 0, 0.2);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            background: transparent;
+            border: none;
+            color: #888;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab-btn:hover {
+            color: #e0e0e0;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-btn.active {
+            color: #00d4ff;
+            border-bottom-color: #00d4ff;
+            background: rgba(0, 212, 255, 0.05);
+        }
+
+        /* Tab 内容 */
+        .tab-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Mermaid 图表 */
+        .mermaid-container {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            min-height: 200px;
+        }
+
+        .mermaid {
+            text-align: center;
+        }
+
+        /* 优雅度评分 */
+        .elegance-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .elegance-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .elegance-item .label {
+            font-size: 0.75rem;
+            color: #888;
+            margin-bottom: 5px;
+        }
+
+        .elegance-item .score {
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+
+        .elegance-item .bar {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .elegance-item .bar-fill {
+            height: 100%;
+            border-radius: 2px;
+            transition: width 0.5s ease;
+        }
+
+        .score-simplicity { color: #10b981; }
+        .score-symmetry { color: #f59e0b; }
+        .score-abstraction { color: #8b5cf6; }
+        .score-efficiency { color: #ec4899; }
+        .score-overall { color: #00d4ff; font-size: 1.6rem; }
+
+        .bar-simplicity { background: #10b981; }
+        .bar-symmetry { background: #f59e0b; }
+        .bar-abstraction { background: #8b5cf6; }
+        .bar-efficiency { background: #ec4899; }
+        .bar-overall { background: linear-gradient(90deg, #00d4ff, #7c3aed); }
+
+        /* 三维裁决 */
+        .verdict-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .verdict-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .verdict-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .genius-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .genius-black-tower { color: #7c3aed; }
+        .genius-screwllum { color: #10b981; }
+        .genius-latio { color: #f59e0b; }
+
+        .verdict-score {
+            font-size: 0.8rem;
+            padding: 3px 8px;
+            border-radius: 10px;
+        }
+
+        .verdict-approve {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+
+        .verdict-reject {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        .verdict-reason {
+            font-size: 0.8rem;
+            color: #aaa;
+            line-height: 1.4;
+        }
+
+        .verdict-decision {
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(0, 212, 255, 0.1);
+            border-radius: 8px;
+            text-align: center;
+            font-size: 0.85rem;
+            color: #00d4ff;
+        }
+
+        /* 无数据提示 */
+        .no-data {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+
+        .no-data-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        /* 滚动条样式 */
+        .messages::-webkit-scrollbar,
+        .tab-content::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .messages::-webkit-scrollbar-track,
+        .tab-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .messages::-webkit-scrollbar-thumb,
+        .tab-content::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 3px;
+        }
+
+        /* 搜索面板样式 */
+        .search-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .search-input-area {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-input-area input[type="text"] {
+            flex: 1;
+            min-width: 200px;
+            padding: 10px 14px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .search-input-area input[type="text"]:focus {
+            border-color: #00d4ff;
+        }
+
+        .curiosity-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+            color: #aaa;
+            cursor: pointer;
+        }
+
+        .curiosity-checkbox input {
+            accent-color: #7c3aed;
+        }
+
+        .search-input-area button {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #00d4ff, #0099cc);
+            border: none;
+            border-radius: 20px;
+            color: white;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .search-input-area button:hover {
+            transform: scale(1.02);
+        }
+
+        .search-input-area button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .search-verdict {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 15px;
+        }
+
+        .search-verdict-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .search-verdict-title {
+            font-weight: 600;
+            color: #00d4ff;
+        }
+
+        .search-verdict-score {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .search-verdict-satisfied {
+            color: #10b981;
+        }
+
+        .search-verdict-unsatisfied {
+            color: #ef4444;
+        }
+
+        .search-genius-scores {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .search-genius-score {
+            flex: 1;
+            text-align: center;
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+        }
+
+        .search-genius-score .name {
+            font-size: 0.75rem;
+            color: #888;
+            margin-bottom: 4px;
+        }
+
+        .search-genius-score .value {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .search-result-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+
+        .search-result-title {
+            font-weight: 600;
+            color: #00d4ff;
+            margin-bottom: 5px;
+        }
+
+        .search-result-url {
+            font-size: 0.75rem;
+            color: #666;
+            margin-bottom: 5px;
+            word-break: break-all;
+        }
+
+        .search-result-snippet {
+            font-size: 0.85rem;
+            color: #aaa;
+            line-height: 1.4;
+        }
+
+        .search-result-source {
+            display: inline-block;
+            padding: 2px 8px;
+            background: rgba(124, 58, 237, 0.2);
+            border-radius: 10px;
+            font-size: 0.7rem;
+            color: #7c3aed;
+            margin-top: 5px;
+        }
+
+        .search-history {
+            font-size: 0.75rem;
+            color: #666;
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+        }
+
+        .search-history-title {
+            margin-bottom: 5px;
+        }
+
+        .search-history-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .search-history-item {
+            padding: 3px 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        /* 好奇心队列样式 */
+        .curiosity-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .curiosity-header {
+            display: flex;
+            gap: 15px;
+            padding: 10px;
+            background: rgba(0, 212, 255, 0.1);
+            border-radius: 10px;
+            font-size: 0.85rem;
+            align-items: center;
+        }
+
+        .curiosity-header strong {
+            color: #00d4ff;
+        }
+
+        .refresh-btn {
+            margin-left: auto;
+            padding: 5px 12px;
+            background: rgba(124, 58, 237, 0.3);
+            border: none;
+            border-radius: 15px;
+            color: white;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .curiosity-lists {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .curiosity-section h3 {
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            color: #aaa;
+        }
+
+        .curiosity-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .curiosity-item {
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            border-left: 3px solid #7c3aed;
+        }
+
+        .curiosity-item.completed {
+            border-left-color: #10b981;
+            opacity: 0.8;
+        }
+
+        .curiosity-item-question {
+            font-size: 0.85rem;
+            margin-bottom: 5px;
+        }
+
+        .curiosity-item-meta {
+            font-size: 0.75rem;
+            color: #666;
+            display: flex;
+            gap: 10px;
+        }
+
+        .curiosity-item-intensity {
+            color: #f59e0b;
+        }
+
+        /* 研究面板样式 */
+        .research-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .research-panel h3 {
+            color: #00d4ff;
+        }
+
+        .research-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .research-form select,
+        .research-form input {
+            padding: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        .research-form button {
+            padding: 10px;
+            background: linear-gradient(135deg, #7c3aed, #5b21b6);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .research-form button:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- 左侧聊天面板 -->
+        <div class="chat-panel">
+            <header>
+                <h1>大时钟</h1>
+                <p>通用认知引擎 L5.3 | <a href="/monitor" style="color: #00d4ff; text-decoration: none;">🔬 研究监控</a></p>
+            </header>
+
+            <div class="status-bar" id="statusBar">
+                <div class="status-item">
+                    <span class="status-indicator"></span>
+                    <span class="label">状态:</span>
+                    <span class="value" id="statusText">连接中...</span>
+                </div>
+                <div class="status-item">
+                    <span class="label">知识:</span>
+                    <span class="value" id="knowledgeCount">-</span>
+                </div>
+                <div class="status-item">
+                    <span class="label">话题:</span>
+                    <span class="value" id="topicCount">-</span>
+                </div>
+                <div class="status-item">
+                    <span class="label">运行:</span>
+                    <span class="value" id="uptime">-</span>
+                </div>
+            </div>
+
+            <div class="messages" id="messages">
+                <!-- 消息将动态插入 -->
+            </div>
+
+            <div class="input-area">
+                <input type="text" id="userInput" placeholder="输入消息，按回车发送..." autofocus>
+                <button id="sendBtn">发送</button>
+            </div>
+        </div>
+
+        <!-- 右侧思维监控面板 -->
+        <div class="mind-monitor">
+            <div class="monitor-header">
+                <h2>🧠 思维监控</h2>
+                <p>实时展示推理过程与三维裁决</p>
+            </div>
+
+            <div class="tab-container">
+                <button class="tab-btn active" data-tab="chain">推理链图谱</button>
+                <button class="tab-btn" data-tab="elegance">优雅度评分</button>
+                <button class="tab-btn" data-tab="trinity">三维裁决</button>
+                <button class="tab-btn" data-tab="curiosity">🧠 好奇心队列</button>
+                <button class="tab-btn" data-tab="search">🔍 研究课题</button>
+            </div>
+
+            <!-- Tab 1: 推理链图谱 -->
+            <div class="tab-content active" id="tab-chain">
+                <div class="mermaid-container" id="mermaidContainer">
+                    <div class="no-data">
+                        <div class="no-data-icon">📊</div>
+                        <p>暂无推理链数据</p>
+                        <p style="font-size: 0.75rem; margin-top: 5px;">发送推理问题后将在此显示</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: 优雅度评分 -->
+            <div class="tab-content" id="tab-elegance">
+                <div id="eleganceContent">
+                    <div class="no-data">
+                        <div class="no-data-icon">✨</div>
+                        <p>暂无优雅度评分</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 3: 三维裁决 -->
+            <div class="tab-content" id="tab-trinity">
+                <div id="trinityContent">
+                    <div class="no-data">
+                        <div class="no-data-icon">⚖️</div>
+                        <p>暂无三维裁决记录</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 4: 好奇心队列 -->
+            <div class="tab-content" id="tab-curiosity">
+                <div class="curiosity-panel">
+                    <div class="curiosity-header">
+                        <span>待研究: <strong id="pendingCount">0</strong></span>
+                        <span>已完成: <strong id="completedCount">0</strong></span>
+                        <span>当前: <strong id="currentQuestion">-</strong></span>
+                        <button id="refreshCuriosity" class="refresh-btn">🔄 刷新</button>
+                    </div>
+                    <div class="curiosity-lists">
+                        <div class="curiosity-section">
+                            <h3>📋 待研究问题</h3>
+                            <div id="pendingList" class="curiosity-list"></div>
+                        </div>
+                        <div class="curiosity-section">
+                            <h3>✅ 已完成研究</h3>
+                            <div id="completedList" class="curiosity-list"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 5: 研究课题 -->
+            <div class="tab-content" id="tab-search">
+                <div class="research-panel">
+                    <h3>🔬 发起研究课题</h3>
+                    <div class="research-form">
+                        <select id="researchType">
+                            <option value="question">❓ 提出问题</option>
+                            <option value="gap">📚 知识空白</option>
+                            <option value="contradiction">⚡ 矛盾检测</option>
+                            <option value="explore">🔍 自主探索</option>
+                        </select>
+                        <input type="text" id="researchTopic" placeholder="主题/问题">
+                        <input type="text" id="researchContext" placeholder="上下文（可选）">
+                        <button id="submitResearch">提交研究</button>
+                    </div>
+                    <div id="researchResults">
+                        <div class="no-data">
+                            <p>提交研究课题后，天才将使用浏览器进行研究</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 初始化 Mermaid
+        mermaid.initialize({
+            startOnLoad: false,
+            theme: 'dark',
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true
+            }
+        });
+
+        // 状态
+        let sessionId = null;
+        let isLoading = false;
+        let mermaidRenderCount = 0;
+
+        // DOM 元素
+        const messagesContainer = document.getElementById('messages');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const statusText = document.getElementById('statusText');
+        const knowledgeCount = document.getElementById('knowledgeCount');
+        const topicCount = document.getElementById('topicCount');
+        const uptimeEl = document.getElementById('uptime');
+
+        // 初始化
+        async function init() {
+            await fetchStatus();
+            await sendMessage('', true);
+            setupTabs();
+        }
+
+        // 设置 Tab 切换
+        function setupTabs() {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+                    btn.classList.add('active');
+                    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+                });
+            });
+        }
+
+        // 获取系统状态
+        async function fetchStatus() {
+            try {
+                const response = await fetch('/status');
+                const data = await response.json();
+
+                statusText.textContent = '已连接';
+                knowledgeCount.textContent = data.knowledge_count.toLocaleString();
+                topicCount.textContent = data.topic_count;
+                uptimeEl.textContent = formatUptime(data.uptime_seconds);
+            } catch (error) {
+                statusText.textContent = '连接失败';
+                console.error('获取状态失败:', error);
+            }
+        }
+
+        // 获取可视化数据
+        async function fetchVisualization() {
+            if (!sessionId) return;
+
+            try {
+                const response = await fetch(`/visualize?session_id=${sessionId}`);
+                const data = await response.json();
+
+                if (data.has_data) {
+                    renderMermaid(data.mermaid_code);
+                    renderElegance(data.elegance_score);
+                    renderTrinity(data.trinity_verdicts);
+                }
+            } catch (error) {
+                console.error('获取可视化数据失败:', error);
+            }
+        }
+
+        // 渲染 Mermaid 图表
+        async function renderMermaid(code) {
+            if (!code) return;
+
+            const container = document.getElementById('mermaidContainer');
+            mermaidRenderCount++;
+
+            try {
+                // 清空容器
+                container.innerHTML = '';
+
+                // 创建新元素
+                const mermaidDiv = document.createElement('div');
+                mermaidDiv.className = 'mermaid';
+                mermaidDiv.id = 'mermaid-' + mermaidRenderCount;
+                mermaidDiv.textContent = code;
+                container.appendChild(mermaidDiv);
+
+                // 渲染
+                await mermaid.run({ nodes: [mermaidDiv] });
+            } catch (error) {
+                console.error('Mermaid 渲染失败:', error);
+                container.innerHTML = `<div class="no-data"><p>图表渲染失败</p><pre style="font-size:0.7rem;overflow:auto;">${escapeHtml(code)}</pre></div>`;
+            }
+        }
+
+        // 渲染优雅度评分
+        function renderElegance(score) {
+            const container = document.getElementById('eleganceContent');
+
+            container.innerHTML = `
+                <div class="elegance-grid">
+                    <div class="elegance-item">
+                        <div class="label">简洁性</div>
+                        <div class="score score-simplicity">${(score.simplicity * 100).toFixed(0)}%</div>
+                        <div class="bar"><div class="bar-fill bar-simplicity" style="width: ${score.simplicity * 100}%"></div></div>
+                    </div>
+                    <div class="elegance-item">
+                        <div class="label">对称性</div>
+                        <div class="score score-symmetry">${(score.symmetry * 100).toFixed(0)}%</div>
+                        <div class="bar"><div class="bar-fill bar-symmetry" style="width: ${score.symmetry * 100}%"></div></div>
+                    </div>
+                    <div class="elegance-item">
+                        <div class="label">抽象层级</div>
+                        <div class="score score-abstraction">${(score.abstraction_level * 100).toFixed(0)}%</div>
+                        <div class="bar"><div class="bar-fill bar-abstraction" style="width: ${score.abstraction_level * 100}%"></div></div>
+                    </div>
+                    <div class="elegance-item">
+                        <div class="label">信息效率</div>
+                        <div class="score score-efficiency">${(score.information_efficiency * 100).toFixed(0)}%</div>
+                        <div class="bar"><div class="bar-fill bar-efficiency" style="width: ${score.information_efficiency * 100}%"></div></div>
+                    </div>
+                </div>
+                <div class="elegance-item" style="margin-top: 15px;">
+                    <div class="label" style="text-align: center;">综合优雅度</div>
+                    <div class="score score-overall" style="text-align: center;">${(score.overall * 100).toFixed(1)}%</div>
+                    <div class="bar"><div class="bar-fill bar-overall" style="width: ${score.overall * 100}%"></div></div>
+                </div>
+            `;
+        }
+
+        // 渲染三维裁决
+        function renderTrinity(verdicts) {
+            const container = document.getElementById('trinityContent');
+
+            if (!verdicts || verdicts.length === 0) {
+                container.innerHTML = '<div class="no-data"><div class="no-data-icon">⚖️</div><p>暂无三维裁决记录</p></div>';
+                return;
+            }
+
+            let html = '<div class="verdict-list">';
+
+            verdicts.forEach((v, i) => {
+                html += `
+                    <div class="verdict-item">
+                        <div class="verdict-header">
+                            <span class="genius-name genius-black-tower">🏛️ 黑塔</span>
+                            <span class="verdict-score ${v.black_tower.approve ? 'verdict-approve' : 'verdict-reject'}">${v.black_tower.approve ? '✓ 同意' : '✗ 否决'} ${(v.black_tower.score * 100).toFixed(0)}%</span>
+                        </div>
+                        <div class="verdict-reason">${escapeHtml(v.black_tower.reason)}</div>
+
+                        <div class="verdict-header" style="margin-top: 12px;">
+                            <span class="genius-name genius-screwllum">🔧 螺丝咕姆</span>
+                            <span class="verdict-score ${v.screwllum.approve ? 'verdict-approve' : 'verdict-reject'}">${v.screwllum.approve ? '✓ 同意' : '✗ 否决'} ${(v.screwllum.score * 100).toFixed(0)}%</span>
+                        </div>
+                        <div class="verdict-reason">${escapeHtml(v.screwllum.reason)}</div>
+
+                        <div class="verdict-header" style="margin-top: 12px;">
+                            <span class="genius-name genius-latio">📐 拉蒂奥</span>
+                            <span class="verdict-score ${v.latio.approve ? 'verdict-approve' : 'verdict-reject'}">${v.latio.approve ? '✓ 同意' : '✗ 否决'} ${(v.latio.score * 100).toFixed(0)}%</span>
+                        </div>
+                        <div class="verdict-reason">${escapeHtml(v.latio.reason)}</div>
+
+                        <div class="verdict-decision">
+                            最终决策: ${escapeHtml(v.decision)} (轮次 ${v.iteration})
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        // 格式化运行时间
+        function formatUptime(seconds) {
+            if (seconds < 60) return `${seconds}秒`;
+            if (seconds < 3600) return `${Math.floor(seconds / 60)}分钟`;
+            if (seconds < 86400) return `${Math.floor(seconds / 3600)}小时`;
+            return `${Math.floor(seconds / 86400)}天`;
+        }
+
+        // 发送消息
+        async function sendMessage(text = '', isFirst = false) {
+            if (isLoading) return;
+
+            const message = text || userInput.value.trim();
+            if (!message && !isFirst) return;
+
+            isLoading = true;
+            sendBtn.disabled = true;
+
+            if (message) {
+                addMessage('user', message);
+                userInput.value = '';
+            }
+
+            const loadingId = addLoadingIndicator();
+
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: message,
+                        session_id: sessionId
+                    })
+                });
+
+                const data = await response.json();
+                sessionId = data.session_id;
+
+                removeLoadingIndicator(loadingId);
+                addMessage('assistant', data.reply, data.suggestions);
+
+                // 获取可视化数据
+                await fetchVisualization();
+
+                if (isFirst) {
+                    await fetchStatus();
+                }
+
+            } catch (error) {
+                removeLoadingIndicator(loadingId);
+                addMessage('assistant', '抱歉，发生了错误: ' + error.message);
+            }
+
+            isLoading = false;
+            sendBtn.disabled = false;
+            userInput.focus();
+        }
+
+        // 添加消息
+        function addMessage(role, content, suggestions = []) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${role}`;
+
+            const time = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+
+            let html = `
+                <div class="message-bubble">${escapeHtml(content)}</div>
+                <div class="message-time">${time}</div>
+            `;
+
+            if (suggestions && suggestions.length > 0) {
+                html += '<div class="suggestions">';
+                suggestions.forEach(s => {
+                    html += `<div class="suggestion-chip" onclick="useSuggestion('${escapeHtml(s)}')">${escapeHtml(s)}</div>`;
+                });
+                html += '</div>';
+            }
+
+            messageDiv.innerHTML = html;
+            messagesContainer.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        // 添加加载指示器
+        function addLoadingIndicator() {
+            const id = 'loading-' + Date.now();
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'message assistant';
+            loadingDiv.id = id;
+            loadingDiv.innerHTML = `
+                <div class="message-bubble">
+                    <div class="typing-indicator">
+                        <span></span><span></span><span></span>
+                    </div>
+                </div>
+            `;
+            messagesContainer.appendChild(loadingDiv);
+            scrollToBottom();
+            return id;
+        }
+
+        // 移除加载指示器
+        function removeLoadingIndicator(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+
+        // 使用建议
+        function useSuggestion(text) {
+            userInput.value = text;
+            sendMessage();
+        }
+
+        // 滚动到底部
+        function scrollToBottom() {
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // HTML 转义
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 事件监听
+        sendBtn.addEventListener('click', () => sendMessage());
+
+        userInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // 定期更新状态
+        setInterval(fetchStatus, 30000);
+
+        // ====== 浏览器搜索功能 ======
+
+        const searchQuery = document.getElementById('searchQuery');
+        const searchBtn = document.getElementById('searchBtn');
+        const curiosityDriven = document.getElementById('curiosityDriven');
+        const searchResults = document.getElementById('searchResults');
+
+        // 执行搜索
+        async function performSearch() {
+            if (!searchQuery) return;
+            const query = searchQuery.value.trim();
+            if (!query) return;
+
+            searchBtn.disabled = true;
+            searchBtn.textContent = '🔍 搜索中...';
+
+            try {
+                const response = await fetch('/search', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        query: query,
+                        curiosity_driven: curiosityDriven.checked,
+                        max_loops: 5
+                    })
+                });
+
+                const data = await response.json();
+                renderSearchResults(data);
+
+            } catch (error) {
+                searchResults.innerHTML = `
+                    <div class="no-data">
+                        <div class="no-data-icon">❌</div>
+                        <p>搜索失败: ${escapeHtml(error.message)}</p>
+                    </div>
+                `;
+            }
+
+            searchBtn.disabled = false;
+            searchBtn.textContent = '🔍 搜索';
+        }
+
+        // 渲染搜索结果
+        function renderSearchResults(data) {
+            let html = '';
+
+            // 三维天才裁决
+            const verdict = data.verdict;
+            const satisfiedClass = data.is_satisfied ? 'search-verdict-satisfied' : 'search-verdict-unsatisfied';
+            const satisfiedText = data.is_satisfied ? '✓ 满意' : '✗ 继续搜索';
+
+            html += `
+                <div class="search-verdict">
+                    <div class="search-verdict-header">
+                        <span class="search-verdict-title">三维天才裁决</span>
+                        <span class="search-verdict-score ${satisfiedClass}">${satisfiedText} (${verdict.total_score.toFixed(1)}/10)</span>
+                    </div>
+                    <div class="search-genius-scores">
+                        <div class="search-genius-score">
+                            <div class="name">🔮 黑塔</div>
+                            <div class="value" style="color: #7c3aed;">${verdict.innovation_score.toFixed(1)}</div>
+                        </div>
+                        <div class="search-genius-score">
+                            <div class="name">⚙️ 螺丝咕姆</div>
+                            <div class="value" style="color: #10b981;">${verdict.credibility_score.toFixed(1)}</div>
+                        </div>
+                        <div class="search-genius-score">
+                            <div class="name">📐 拉蒂奥</div>
+                            <div class="value" style="color: #f59e0b;">${verdict.elegance_score.toFixed(1)}</div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 10px; font-size: 0.8rem; color: #aaa;">
+                        ${verdict.genius_comments.map(c => `<div>• ${escapeHtml(c)}</div>`).join('')}
+                    </div>
+                </div>
+            `;
+
+            // 搜索结果
+            html += `<div style="margin-bottom: 10px; font-size: 0.85rem; color: #888;">找到 ${data.results.length} 条结果 (循环 ${data.loops_used} 次, 耗时 ${data.duration_ms}ms)</div>`;
+
+            data.results.forEach((result, i) => {
+                html += `
+                    <div class="search-result-item">
+                        <div class="search-result-title">${i + 1}. ${escapeHtml(result.title)}</div>
+                        <div class="search-result-url">${escapeHtml(result.url)}</div>
+                        <div class="search-result-snippet">${escapeHtml(result.snippet.substring(0, 200))}${result.snippet.length > 200 ? '...' : ''}</div>
+                        <span class="search-result-source">${escapeHtml(result.source)}</span>
+                    </div>
+                `;
+            });
+
+            // 搜索历史
+            if (data.query_history.length > 1) {
+                html += `
+                    <div class="search-history">
+                        <div class="search-history-title">搜索历史:</div>
+                        <div class="search-history-items">
+                            ${data.query_history.map(q => `<span class="search-history-item">${escapeHtml(q)}</span>`).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            searchResults.innerHTML = html;
+        }
+
+        // 搜索按钮点击
+        if (searchBtn) {
+            searchBtn.addEventListener('click', performSearch);
+        }
+
+        // 回车搜索
+        if (searchQuery) {
+            searchQuery.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    performSearch();
+                }
+            });
+        }
+
+        // ====== 好奇心队列功能 ======
+
+        async function fetchCuriosityQueue() {
+            try {
+                const response = await fetch('/curiosity');
+                const data = await response.json();
+
+                document.getElementById('pendingCount').textContent = data.pending_count;
+                document.getElementById('completedCount').textContent = data.completed_count;
+                document.getElementById('currentQuestion').textContent = data.current || '-';
+
+                // 渲染待研究列表
+                const pendingList = document.getElementById('pendingList');
+                if (data.pending.length === 0) {
+                    pendingList.innerHTML = '<div class="no-data" style="padding: 20px; text-align: center; color: #666;">暂无待研究问题</div>';
+                } else {
+                    pendingList.innerHTML = data.pending.map(item => `
+                        <div class="curiosity-item">
+                            <div class="curiosity-item-question">${escapeHtml(item.question)}</div>
+                            <div class="curiosity-item-meta">
+                                <span>来源: ${item.source}</span>
+                                <span class="curiosity-item-intensity">强度: ${item.intensity}</span>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+
+                // 渲染已完成列表
+                const completedList = document.getElementById('completedList');
+                if (data.completed.length === 0) {
+                    completedList.innerHTML = '<div class="no-data" style="padding: 20px; text-align: center; color: #666;">暂无已完成研究</div>';
+                } else {
+                    completedList.innerHTML = data.completed.slice(-10).reverse().map(item => `
+                        <div class="curiosity-item completed">
+                            <div class="curiosity-item-question">${escapeHtml(item.question)}</div>
+                            <div class="curiosity-item-meta">
+                                <span>来源: ${item.source}</span>
+                                <span>状态: ${item.status}</span>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+
+            } catch (error) {
+                console.error('获取好奇心队列失败:', error);
+            }
+        }
+
+        const refreshCuriosityBtn = document.getElementById('refreshCuriosity');
+        if (refreshCuriosityBtn) {
+            refreshCuriosityBtn.addEventListener('click', fetchCuriosityQueue);
+        }
+
+        // ====== 研究课题功能 ======
+
+        async function submitResearch() {
+            const type = document.getElementById('researchType').value;
+            const topic = document.getElementById('researchTopic').value.trim();
+            const context = document.getElementById('researchContext').value.trim();
+
+            if (!topic) {
+                alert('请输入研究主题');
+                return;
+            }
+
+            try {
+                const response = await fetch('/research', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        research_type: type,
+                        topic: topic,
+                        context: context || null
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('researchResults').innerHTML = `
+                        <div class="search-verdict">
+                            <div style="color: #10b981; margin-bottom: 10px;">✓ ${escapeHtml(data.message)}</div>
+                            <div style="font-size: 0.8rem; color: #888;">
+                                队列状态: ${data.queue_status.pending_count} 个待研究
+                            </div>
+                        </div>
+                    `;
+
+                    // 刷新好奇心队列
+                    fetchCuriosityQueue();
+
+                    // 清空表单
+                    document.getElementById('researchTopic').value = '';
+                    document.getElementById('researchContext').value = '';
+                }
+
+            } catch (error) {
+                const researchResults = document.getElementById('researchResults');
+                if (researchResults) {
+                    researchResults.innerHTML = `
+                        <div class="no-data">
+                            <p style="color: #ef4444;">提交失败: ${escapeHtml(error.message)}</p>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        const submitResearchBtn = document.getElementById('submitResearch');
+        if (submitResearchBtn) {
+            submitResearchBtn.addEventListener('click', submitResearch);
+        }
+
+        // 切换到好奇心队列时刷新
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (btn.dataset.tab === 'curiosity') {
+                    fetchCuriosityQueue();
+                }
+            });
+        });
+
+        // 启动
+        init();
+    </script>
+</body>
+</html>

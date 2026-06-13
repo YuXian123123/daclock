@@ -1,0 +1,17 @@
+magic: application/octet-stream
+format_name: BinaryText
+structure_hint: '二进制或文本格式，大小 426 字节，基于所知层知识：parser: 解析器是读取和解释数据结构的程序或函数。; magic_number: 魔数是文件开头的特定字节序列，用于识别文件格式。; structure: 结构是数据元素之间的组织方式和关系。; syntax: 语法是编程语言或数据格式的结构规则。; file_format: 文件格式是计算机中存储数据的方式，通常有特定的结构和规则。; specification: 规格说明是描述系统或格式应该如何工作的文档。; grammar: 语法是语言中有效句子的规则集合。'
+source_facts:
+- parser
+- magic_number
+- structure
+- syntax
+- file_format
+- specification
+- grammar
+generated_at: 2026-05-24T23:29:50.744707200Z
+sample_stats:
+  size: 426
+  is_utf8: true
+  printable_ratio: 0.8879310344827587
+  preview: '[123, 13, 10, 32, 32, 34, 100, 111, 109, 97, 105, 110, 34, 58, 32, 34, 229, 134, 156, 228, 184, 154, 231, 167, 145, 230, 138, 128, 34, 44, 13, 10, 32, 32, 34, 100, 101, 115, 99, 114, 105, 112, 116, 105, 111, 110, 34, 58, 32, 34, 229, 134, 156, 228, 184, 154, 231, 167, 145, 230, 138, 128, 233, 162]'

@@ -1,0 +1,22 @@
+# 学习优先级规则
+# Learning Priority Rules
+#
+# 定义文件学习优先级的分类规则。
+# 修改此文件后重启程序生效。
+
+# 定义类文件名模式（优先级最高：0）
+# 包含这些模式的文件名将被视为定义类文件
+[definition_patterns]
+patterns = [
+    "README", "readme", "Readme",
+    "GLOSSARY", "glossary", "Glossary",
+    "INDEX", "index", "Index",
+    "术语", "索引", "词汇表",
+]
+
+# 定义类文件扩展名
+# 具有这些扩展名的文件将被视为定义类文件
+[definition_extensions]
+extensions = [
+    "def", "schema", "grammar", "spec", "definition",
+]

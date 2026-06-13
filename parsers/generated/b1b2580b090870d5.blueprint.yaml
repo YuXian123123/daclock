@@ -1,0 +1,17 @@
+magic: text/plain; charset=utf-8
+format_name: PlainText
+structure_hint: '纯文本格式，可打印字符比例 100.0%，基于所知层知识：syntax: 语法是编程语言或数据格式的结构规则。; file_format: 文件格式是计算机中存储数据的方式，通常有特定的结构和规则。; parser: 解析器是读取和解释数据结构的程序或函数。; structure: 结构是数据元素之间的组织方式和关系。; magic_number: 魔数是文件开头的特定字节序列，用于识别文件格式。; grammar: 语法是语言中有效句子的规则集合。; specification: 规格说明是描述系统或格式应该如何工作的文档。'
+source_facts:
+- syntax
+- file_format
+- parser
+- structure
+- magic_number
+- grammar
+- specification
+generated_at: 2026-05-29T05:02:00.211287100Z
+sample_stats:
+  size: 47
+  is_utf8: true
+  printable_ratio: 1.0
+  preview: '[102, 105, 101, 108, 100, 49, 124, 35, 124, 102, 105, 101, 108, 100, 50, 124, 35, 124, 102, 105, 101, 108, 100, 51, 10, 100, 97, 116, 97, 49, 124, 35, 124, 100, 97, 116, 97, 50, 124, 35, 124, 100, 97, 116, 97, 51, 10]'

@@ -1,0 +1,15 @@
+# 参数配置版本: v20260529_062257
+# 时间: 20260529_062257
+# 变更: 参数调整: confidence_threshold
+# 触发: inferencpara
+
+confidence_threshold = 0.650000
+black_tower_risk_tolerance = 0.700000
+quality_threshold = 0.500000
+parallel_branch_threshold = 0.700000
+screwll1.000000
+parallel_000000
+similarity_threshold
+quality_th
+eshold = 0.500000
+confidence_threshold = 0.625000

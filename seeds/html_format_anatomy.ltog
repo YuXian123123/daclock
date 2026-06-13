@@ -1,0 +1,41 @@
+# HTML 格式特征知识
+# HTML Format Anatomy
+#
+# 描述HTML格式的语法特征，用于自噬引擎识别和学习。
+
+# HTML 基本结构
+HTML使用尖括号标签定义元素，如<div>、<p>、<span>。
+HTML文档以<!DOCTYPE html>开头，<html>为根元素。
+HTML包含<head>和<body>两个主要部分。
+<head>包含<meta>、<title>、<link>、<script>等元数据。
+<body>包含可见内容，如文本、图片、链接、表格。
+
+# HTML 标签特征
+HTML标签通常成对出现，如<div>内容</div>。
+自闭合标签如<img>、<br>、<input>不需要结束标签。
+HTML属性写在开始标签内，如<a href="url">链接</a>。
+常用属性包括id、class、style、src、href。
+
+# HTML 常用元素
+<div>用于定义文档中的分区或节。
+<span>用于对文本进行分组或添加样式。
+<p>定义段落，<h1>-<h6>定义标题。
+<ul>和<ol>定义无序和有序列表，<li>定义列表项。
+<table>定义表格，<tr>定义行，<td>定义单元格。
+
+# HTML 表单元素
+<form>定义表单，<input>定义输入字段。
+<select>定义下拉列表，<option>定义选项。
+<textarea>定义多行文本输入。
+<button>定义按钮。
+
+# HTML5 新特性
+HTML5引入语义化标签：header、nav、main、article、section、aside、footer。
+HTML5支持<video>和<audio>嵌入媒体。
+HTML5新增<canvas>用于绑定图形。
+HTML5的data-*属性用于存储自定义数据。
+
+# CSS 样式特征
+CSS使用花括号定义样式块，如.selector { property: value; }。
+CSS选择器包括类选择器.class、ID选择器#id、元素选择器div。
+CSS支持媒体查询@media实现响应式设计。

@@ -1,0 +1,55 @@
+{
+  "metadata": {
+    "version": "0.1.0",
+    "timestamp": 1779984644,
+    "session_id": "session_1779984644",
+    "clock_version": "0.1.0",
+    "source": "ShutdownSave"
+  },
+  "knowledge_snapshot": {
+    "facts": {
+      "magic_number": "魔数是文件开头的特定字节序列，用于识别文件格式。",
+      "file_format": "文件格式是计算机中存储数据的方式，通常有特定的结构和规则。",
+      "structure": "结构是数据元素之间的组织方式和关系。",
+      "grammar": "语法是语言中有效句子的规则集合。",
+      "syntax": "语法是编程语言或数据格式的结构规则。",
+      "specification": "规格说明是描述系统或格式应该如何工作的文档。",
+      "parser": "解析器是读取和解释数据结构的程序或函数。"
+    },
+    "relations": {},
+    "knowledge_edges": {},
+    "total_facts": 7,
+    "total_edges": 0,
+    "content_hash": "17780327ca4813d5"
+  },
+  "evolution_state": {
+    "params": [],
+    "baselines": {},
+    "version_history": [],
+    "enabled": true
+  },
+  "problem_pool": {
+    "problems": [],
+    "total_count": 0,
+    "max_size": 0
+  },
+  "scheduler_state": {
+    "current_phase": "",
+    "phase_index": 0,
+    "schedule_cycles": 0,
+    "max_concurrent": 0
+  },
+  "research_history": [],
+  "long_term_goals": [],
+  "stats": {
+    "research_cycles": 1,
+    "search_count": 0,
+    "cognis_extractions": 0,
+    "adjudications": 0,
+    "param_adjustments": 0,
+    "knowledge_closures": 0,
+    "total_runtime_secs": 0,
+    "idle_time_secs": 0,
+    "proactive_optimizations": 0
+  }
+}

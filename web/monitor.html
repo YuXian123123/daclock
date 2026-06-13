@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大时钟 - 研究监控面板</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 100%);
+            min-height: 100vh;
+            color: #e0e0e0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 0;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        header h1 {
+            font-size: 2rem;
+            background: linear-gradient(90deg, #00d4ff, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        header p {
+            color: #888;
+            margin-top: 5px;
+        }
+
+        /* 状态概览 */
+        .status-overview {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .status-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .status-card .icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .status-card .value {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #00d4ff;
+        }
+
+        .status-card .label {
+            font-size: 0.8rem;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        /* 主面板 */
+        .main-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 15px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .panel-header h2 {
+            font-size: 1.1rem;
+            color: #00d4ff;
+        }
+
+        .panel-header .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #7c3aed, #5b21b6);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #e0e0e0;
+        }
+
+        .btn:hover {
+            transform: scale(1.02);
+        }
+
+        /* 研究队列 */
+        .queue-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .queue-item {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-left: 3px solid #7c3aed;
+        }
+
+        .queue-item.active {
+            border-left-color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .queue-item.completed {
+            border-left-color: #6b7280;
+            opacity: 0.7;
+        }
+
+        .queue-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .queue-item-title {
+            font-weight: 600;
+            color: #e0e0e0;
+        }
+
+        .queue-item-status {
+            font-size: 0.75rem;
+            padding: 3px 8px;
+            border-radius: 10px;
+        }
+
+        .status-pending {
+            background: rgba(124, 58, 237, 0.2);
+            color: #7c3aed;
+        }
+
+        .status-running {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+
+        .status-completed {
+            background: rgba(107, 114, 128, 0.2);
+            color: #6b7280;
+        }
+
+        .queue-item-meta {
+            font-size: 0.75rem;
+            color: #888;
+            display: flex;
+            gap: 15px;
+        }
+
+        /* 工具调用日志 */
+        .tool-log {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .tool-entry {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 8px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85rem;
+        }
+
+        .tool-entry-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        .tool-name {
+            color: #00d4ff;
+            font-weight: 600;
+        }
+
+        .tool-time {
+            color: #666;
+            font-size: 0.7rem;
+        }
+
+        .tool-params {
+            color: #f59e0b;
+            margin-bottom: 5px;
+        }
+
+        .tool-result {
+            color: #10b981;
+            padding: 8px;
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: 4px;
+            margin-top: 5px;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .tool-error {
+            color: #ef4444;
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        /* 执行步骤 */
+        .steps-container {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .step {
+            display: flex;
+            gap: 12px;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .step-indicator {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+
+        .step-pending .step-indicator {
+            background: rgba(124, 58, 237, 0.3);
+            color: #7c3aed;
+        }
+
+        .step-running .step-indicator {
+            background: rgba(16, 185, 129, 0.3);
+            color: #10b981;
+            animation: pulse 1s infinite;
+        }
+
+        .step-completed .step-indicator {
+            background: rgba(16, 185, 129, 0.3);
+            color: #10b981;
+        }
+
+        .step-failed .step-indicator {
+            background: rgba(239, 68, 68, 0.3);
+            color: #ef4444;
+        }
+
+        .step-content {
+            flex: 1;
+        }
+
+        .step-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .step-desc {
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* 三天才裁决 */
+        .trinity-verdict {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+
+        .genius-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .genius-row:last-child {
+            border-bottom: none;
+        }
+
+        .genius-name {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .genius-icon {
+            font-size: 1.2rem;
+        }
+
+        .genius-score {
+            font-weight: 600;
+        }
+
+        .genius-black-tower { color: #7c3aed; }
+        .genius-screwllum { color: #10b981; }
+        .genius-latio { color: #f59e0b; }
+
+        .verdict-result {
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(0, 212, 255, 0.1);
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        /* 滚动条 */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 3px;
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        /* 实时日志 */
+        .live-log {
+            background: #0a0a0f;
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.8rem;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .log-line {
+            margin-bottom: 4px;
+        }
+
+        .log-time {
+            color: #666;
+        }
+
+        .log-info { color: #e0e0e0; }
+        .log-success { color: #10b981; }
+        .log-warning { color: #f59e0b; }
+        .log-error { color: #ef4444; }
+        .log-tool { color: #00d4ff; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔬 研究监控面板</h1>
+            <p>实时监控研究执行过程、工具调用和三天才裁决</p>
+        </header>
+
+        <!-- 状态概览 -->
+        <div class="status-overview">
+            <div class="status-card">
+                <div class="icon">📋</div>
+                <div class="value" id="pendingCount">0</div>
+                <div class="label">待研究</div>
+            </div>
+            <div class="status-card">
+                <div class="icon">🔄</div>
+                <div class="value" id="runningCount">0</div>
+                <div class="label">执行中</div>
+            </div>
+            <div class="status-card">
+                <div class="icon">✅</div>
+                <div class="value" id="completedCount">0</div>
+                <div class="label">已完成</div>
+            </div>
+            <div class="status-card">
+                <div class="icon">🔧</div>
+                <div class="value" id="toolCallCount">0</div>
+                <div class="label">工具调用</div>
+            </div>
+        </div>
+
+        <!-- 主面板 -->
+        <div class="main-panel">
+            <!-- 左侧：研究队列 -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>📋 研究队列</h2>
+                    <div class="actions">
+                        <button class="btn btn-secondary" onclick="refreshQueue()">🔄 刷新</button>
+                        <button class="btn btn-primary" onclick="showNewResearchForm()">➕ 新研究</button>
+                    </div>
+                </div>
+                <div class="queue-list" id="queueList">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <p>暂无研究任务</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧：执行详情 -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>🔍 执行详情</h2>
+                    <div class="actions">
+                        <button class="btn btn-secondary" onclick="clearLogs()">🗑️ 清空日志</button>
+                    </div>
+                </div>
+
+                <!-- 当前执行步骤 -->
+                <div id="executionSteps" style="margin-bottom: 20px;">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">⏳</div>
+                        <p>选择研究任务查看详情</p>
+                    </div>
+                </div>
+
+                <!-- 实时日志 -->
+                <h3 style="color: #00d4ff; margin-bottom: 10px; font-size: 0.9rem;">📝 实时日志</h3>
+                <div class="live-log" id="liveLog">
+                    <div class="log-line">
+                        <span class="log-time">[--:--:--]</span>
+                        <span class="log-info"> 等待研究任务...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 第二行：工具调用和三天才裁决 -->
+        <div class="main-panel" style="margin-top: 20px;">
+            <!-- 工具调用日志 -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>🔧 工具调用</h2>
+                    <span id="toolCount" style="color: #888; font-size: 0.8rem;">0 次调用</span>
+                </div>
+                <div class="tool-log" id="toolLog">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔧</div>
+                        <p>暂无工具调用记录</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 三天才裁决 -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>⚖️ 三天才裁决</h2>
+                    <span id="verdictCount" style="color: #888; font-size: 0.8rem;">0 次裁决</span>
+                </div>
+                <div id="trinityVerdicts">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">⚖️</div>
+                        <p>暂无裁决记录</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 状态
+        let selectedResearchId = null;
+        let toolCallCount = 0;
+        let verdictCount = 0;
+        let autoRefreshInterval = null;
+
+        // 初始化
+        function init() {
+            refreshQueue();
+            startAutoRefresh();
+        }
+
+        // 自动刷新
+        function startAutoRefresh() {
+            autoRefreshInterval = setInterval(() => {
+                refreshQueue();
+                if (selectedResearchId) {
+                    fetchExecutionDetail(selectedResearchId);
+                }
+            }, 2000);
+        }
+
+        // 刷新队列
+        async function refreshQueue() {
+            try {
+                const response = await fetch('/curiosity');
+                const data = await response.json();
+
+                document.getElementById('pendingCount').textContent = data.pending_count;
+                document.getElementById('completedCount').textContent = data.completed_count;
+                document.getElementById('runningCount').textContent = data.current ? 1 : 0;
+
+                renderQueueList(data);
+            } catch (error) {
+                console.error('刷新队列失败:', error);
+            }
+        }
+
+        // 渲染队列列表
+        function renderQueueList(data) {
+            const container = document.getElementById('queueList');
+            let html = '';
+
+            // 当前执行
+            if (data.current) {
+                html += renderQueueItem(data.current, 'running');
+            }
+
+            // 待执行
+            data.pending.forEach(item => {
+                html += renderQueueItem(item, 'pending');
+            });
+
+            // 已完成
+            data.completed.slice(-5).reverse().forEach(item => {
+                html += renderQueueItem(item, 'completed');
+            });
+
+            if (!html) {
+                html = '<div class="empty-state"><div class="empty-state-icon">📭</div><p>暂无研究任务</p></div>';
+            }
+
+            container.innerHTML = html;
+        }
+
+        // 渲染单个队列项
+        function renderQueueItem(item, status) {
+            const statusClass = `status-${status}`;
+            const statusText = status === 'running' ? '执行中' : status === 'pending' ? '待执行' : '已完成';
+            const itemClass = status === 'running' ? 'active' : status === 'completed' ? 'completed' : '';
+
+            return `
+                <div class="queue-item ${itemClass}" onclick="selectResearch('${item.id || item.question}')">
+                    <div class="queue-item-header">
+                        <span class="queue-item-title">${escapeHtml(item.question)}</span>
+                        <span class="queue-item-status ${statusClass}">${statusText}</span>
+                    </div>
+                    <div class="queue-item-meta">
+                        <span>来源: ${item.source || '用户'}</span>
+                        <span>强度: ${item.intensity || '-'}</span>
+                        ${status === 'completed' ? `<span>结果: ${item.status || '完成'}</span>` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        // 选择研究任务
+        function selectResearch(id) {
+            selectedResearchId = id;
+            fetchExecutionDetail(id);
+        }
+
+        // 获取执行详情
+        async function fetchExecutionDetail(id) {
+            try {
+                const response = await fetch(`/research/detail?id=${encodeURIComponent(id)}`);
+                const data = await response.json();
+
+                renderExecutionSteps(data.steps || []);
+                renderToolLog(data.tool_calls || []);
+                renderTrinityVerdicts(data.verdicts || []);
+                renderLiveLog(data.logs || []);
+
+                document.getElementById('toolCallCount').textContent = (data.tool_calls || []).length;
+            } catch (error) {
+                console.error('获取执行详情失败:', error);
+            }
+        }
+
+        // 渲染执行步骤
+        function renderExecutionSteps(steps) {
+            const container = document.getElementById('executionSteps');
+
+            if (!steps.length) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">⏳</div><p>暂无执行步骤</p></div>';
+                return;
+            }
+
+            let html = '';
+            steps.forEach((step, i) => {
+                const statusClass = `step-${step.status || 'pending'}`;
+                const indicator = step.status === 'completed' ? '✓' : step.status === 'running' ? '●' : step.status === 'failed' ? '✗' : i + 1;
+
+                html += `
+                    <div class="step ${statusClass}">
+                        <div class="step-indicator">${indicator}</div>
+                        <div class="step-content">
+                            <div class="step-title">${escapeHtml(step.name)}</div>
+                            <div class="step-desc">${escapeHtml(step.description || '')}</div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // 渲染工具调用日志
+        function renderToolLog(calls) {
+            const container = document.getElementById('toolLog');
+            document.getElementById('toolCount').textContent = `${calls.length} 次调用`;
+
+            if (!calls.length) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🔧</div><p>暂无工具调用记录</p></div>';
+                return;
+            }
+
+            let html = '';
+            calls.forEach(call => {
+                const resultClass = call.error ? 'tool-error' : '';
+                html += `
+                    <div class="tool-entry">
+                        <div class="tool-entry-header">
+                            <span class="tool-name">${getToolIcon(call.tool)} ${escapeHtml(call.tool)}</span>
+                            <span class="tool-time">${call.time || ''}</span>
+                        </div>
+                        <div class="tool-params">参数: ${escapeHtml(JSON.stringify(call.params || {}))}</div>
+                        ${call.result ? `<div class="tool-result ${resultClass}">${escapeHtml(call.result)}</div>` : ''}
+                        ${call.error ? `<div class="tool-result tool-error">错误: ${escapeHtml(call.error)}</div>` : ''}
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // 获取工具图标
+        function getToolIcon(tool) {
+            const icons = {
+                'browser': '🌐',
+                'search': '🔍',
+                'parse': '📄',
+                'extract': '📊',
+                'save': '💾',
+                'validate': '✅',
+                'decide': '⚖️',
+                'learn': '📚'
+            };
+            return icons[tool] || '🔧';
+        }
+
+        // 渲染三天才裁决
+        function renderTrinityVerdicts(verdicts) {
+            const container = document.getElementById('trinityVerdicts');
+            document.getElementById('verdictCount').textContent = `${verdicts.length} 次裁决`;
+
+            if (!verdicts.length) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">⚖️</div><p>暂无裁决记录</p></div>';
+                return;
+            }
+
+            let html = '';
+            verdicts.forEach(v => {
+                const approved = v.total_score >= 0.6;
+                html += `
+                    <div class="trinity-verdict">
+                        <div class="genius-row">
+                            <span class="genius-name"><span class="genius-icon">🏛️</span> 黑塔 (创新)</span>
+                            <span class="genius-score genius-black-tower">${(v.black_tower_score * 100).toFixed(0)}%</span>
+                        </div>
+                        <div class="genius-row">
+                            <span class="genius-name"><span class="genius-icon">🔧</span> 螺丝咕姆 (安全)</span>
+                            <span class="genius-score genius-screwllum">${(v.screwllum_score * 100).toFixed(0)}%</span>
+                        </div>
+                        <div class="genius-row">
+                            <span class="genius-name"><span class="genius-icon">📐</span> 拉蒂奥 (优雅)</span>
+                            <span class="genius-score genius-latio">${(v.latio_score * 100).toFixed(0)}%</span>
+                        </div>
+                        <div class="verdict-result">
+                            ${approved ? '✅ 通过' : '❌ 拒绝'} (总分: ${(v.total_score * 100).toFixed(0)}%)
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // 渲染实时日志
+        function renderLiveLog(logs) {
+            const container = document.getElementById('liveLog');
+
+            if (!logs.length) {
+                return; // 保持现有内容
+            }
+
+            let html = '';
+            logs.forEach(log => {
+                const levelClass = `log-${log.level || 'info'}`;
+                const time = log.time || new Date().toLocaleTimeString();
+                html += `<div class="log-line"><span class="log-time">[${time}]</span> <span class="${levelClass}">${escapeHtml(log.message)}</span></div>`;
+            });
+
+            container.innerHTML = html;
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // 添加日志
+        function addLog(level, message) {
+            const container = document.getElementById('liveLog');
+            const time = new Date().toLocaleTimeString();
+            const levelClass = `log-${level}`;
+
+            const line = document.createElement('div');
+            line.className = 'log-line';
+            line.innerHTML = `<span class="log-time">[${time}]</span> <span class="${levelClass}">${escapeHtml(message)}</span>`;
+
+            container.appendChild(line);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // 清空日志
+        function clearLogs() {
+            document.getElementById('liveLog').innerHTML = '<div class="log-line"><span class="log-time">[' + new Date().toLocaleTimeString() + ']</span> <span class="log-info">日志已清空</span></div>';
+            document.getElementById('toolLog').innerHTML = '<div class="empty-state"><div class="empty-state-icon">🔧</div><p>暂无工具调用记录</p></div>';
+            document.getElementById('trinityVerdicts').innerHTML = '<div class="empty-state"><div class="empty-state-icon">⚖️</div><p>暂无裁决记录</p></div>';
+        }
+
+        // 显示新研究表单
+        function showNewResearchForm() {
+            const topic = prompt('请输入研究课题:');
+            if (topic) {
+                submitResearch(topic);
+            }
+        }
+
+        // 提交研究
+        async function submitResearch(topic) {
+            addLog('info', `提交研究课题: ${topic}`);
+
+            try {
+                const response = await fetch('/research', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        research_type: 'question',
+                        topic: topic
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    addLog('success', data.message);
+                    refreshQueue();
+                } else {
+                    addLog('error', '提交失败');
+                }
+            } catch (error) {
+                addLog('error', `提交失败: ${error.message}`);
+            }
+        }
+
+        // HTML 转义
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 启动
+        init();
+    </script>
+</body>
+</html>

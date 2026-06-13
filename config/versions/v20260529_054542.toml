@@ -1,0 +1,14 @@
+# 参数配置版本: v20260529_054542
+# 时间: 20260529_054542
+# 变更: 参数调整: confidence_threshold
+# 触发: 测试
+
+quality_threshold = 0.500000
+screwllum_strictness = 1.000000
+similarity_threshold = 0.600000
+black_tower_risk_tolerance = 0.700000
+confidence_similarit =50.6500conparallel_b
+confidence_625 = 0s700000
+50000
+ctness = 1.000000
+similarity_threshold = 0.600000

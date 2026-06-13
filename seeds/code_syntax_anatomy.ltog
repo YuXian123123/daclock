@@ -1,0 +1,58 @@
+# 编程语言语法特征知识
+# Programming Language Syntax Anatomy
+#
+# 描述常见编程语言的语法特征，用于自噬引擎识别和学习。
+# 格式：每行一条语法知识
+
+# Python 语法特征
+Python使用缩进定义代码块，关键字def定义函数，class定义类，import导入模块。
+Python使用冒号作为代码块开始，缩进层级决定代码块嵌套。
+Python支持列表推导式、生成器表达式、装饰器语法。
+Python使用三引号定义多行字符串和文档字符串。
+Python的lambda表达式用于创建匿名函数。
+
+# C/C++ 语法特征
+C语言使用花括号定义代码块，#include导入头文件，int main()是入口函数。
+C++使用花括号定义代码块，支持类、命名空间、模板。
+C/C++使用分号结束语句，花括号表示作用域。
+C预处理器指令以#开头，包括#include、#define、#ifdef。
+C++支持运算符重载、异常处理、RAII资源管理。
+
+# JavaScript/TypeScript 语法特征
+JavaScript使用function定义函数，var/let/const声明变量，花括号定义对象。
+JavaScript支持箭头函数、模板字符串、解构赋值。
+JavaScript使用Promise和async/await处理异步操作。
+TypeScript在JavaScript基础上增加类型注解和接口定义。
+Node.js使用require导入模块，ES6使用import/export。
+
+# Rust 语法特征
+Rust使用fn定义函数，let绑定变量，花括号定义代码块。
+Rust使用impl定义实现，trait定义特征，struct定义结构体。
+Rust的所有权系统确保内存安全，无需垃圾回收。
+Rust使用match进行模式匹配，Option和Result处理空值和错误。
+Rust的宏系统使用macro_rules!定义声明式宏。
+
+# Go 语法特征
+Go使用func定义函数，package声明包，import导入依赖。
+Go使用defer延迟执行，goroutine实现并发，channel实现通信。
+Go的接口是隐式实现的，结构体使用type定义。
+Go使用go fmt统一代码风格，无分号自动插入。
+
+# Java 语法特征
+Java使用class定义类，interface定义接口，extends继承类。
+Java使用public/private/protected控制访问权限。
+Java的main方法是程序入口：public static void main(String[] args)。
+Java使用try/catch/finally处理异常，synchronized实现同步。
+Java泛型使用尖括号语法，如List<String>。
+
+# Shell 脚本特征
+Shell脚本使用#!/bin/bash指定解释器。
+Shell使用变量$VAR或${VAR}引用变量。
+Shell支持管道|连接命令，重定向>和>>输出到文件。
+Shell使用if/then/else/fi进行条件判断，for/do/done循环。
+
+# 通用代码特征
+代码文件通常包含函数定义、变量声明、控制结构。
+代码使用缩进或花括号表示代码块层级。
+代码注释使用//单行注释或/* */多行注释。
+代码关键字通常是小写英文单词，如if、else、for、while。

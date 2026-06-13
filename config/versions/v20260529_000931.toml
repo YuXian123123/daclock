@@ -1,0 +1,11 @@
+# 参数配置版本: v20260529_000931
+# 时间: 20260529_000931
+# 变更: 参数调整: confidence_threshold
+# 触发: inference_success_rate 低于基线 100.0%，建议调整参数
+
+quality_threshold = 0.500000
+parallel_branch_threshold = 0.700000
+screwllum_strictness = 1.000000
+confidence_threshold = 0.625000
+similarity_threshold = 0.600000
+black_tower_risk_tolerance = 0.700000

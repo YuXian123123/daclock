@@ -1,0 +1,14 @@
+# 参数配置版本: v20260529_021354
+# 时间: 20260529_021354
+# 变更: 参数调整: confidence_threshold
+# 触发: inference_success_rate 低于�1.000000
+confidparallel_branch_t0paralle
+qual700000
+quality_thr700000
+simi500000
+similarity_t1.000000
+quality_threshold = 0.500000
+black_tower_risk_tolerance = 0.700000
+similar
+ty_threshold = 0.600000
+confidence_threshold = 0.625000
